@@ -1,4 +1,4 @@
-﻿# 打包发布产物：构建 26.1 / 26.2 / 26.3 三个 jar，复制到 dist/v<版本>/ 并生成 SHA256SUMS。
+﻿# 打包发布产物（主分支）：构建 26.1 / 26.2 / 26.3 / 26.4 四个 jar，复制到 dist/v<版本>/ 并生成 SHA256SUMS。
 # 用法：
 #   .\scripts\package-release.ps1 -Version 0.1.0 -JavaHome "C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot"
 param(
@@ -23,6 +23,12 @@ function Invoke-TargetBuild([string]$label, [string[]]$targetArgs) {
     if ($LASTEXITCODE -ne 0) { throw "$label 构建失败" }
 }
 
+Invoke-TargetBuild "26.4" @(
+    "-PtargetMc=26.4",
+    "-PtargetFabric=0.169.4+26.4",
+    "-PtargetLitematica=0.30.0",
+    "-PtargetMalilib=0.31.0"
+)
 Invoke-TargetBuild "26.3" @("-PtargetMc=26.3")
 Invoke-TargetBuild "26.2" @(
     "-PtargetMc=26.2",
@@ -54,6 +60,7 @@ New-Item -ItemType Directory -Force -Path $outDir | Out-Null
 
 $artifacts = @(
     @{ Src = (Resolve-Jar "litematica-bannercraft-$Version.jar"); Out = "litematica-bannercraft-$Version+26.3.jar" },
+    @{ Src = (Resolve-Jar "litematica-bannercraft-26.4-*.jar"); Out = "litematica-bannercraft-$Version+26.4.jar" },
     @{ Src = (Resolve-Jar "litematica-bannercraft-26.2-*.jar"); Out = "litematica-bannercraft-$Version+26.2.jar" },
     @{ Src = (Resolve-Jar "litematica-bannercraft-26.1-*.jar"); Out = "litematica-bannercraft-$Version+26.1.jar" }
 )
