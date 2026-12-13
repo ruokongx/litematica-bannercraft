@@ -812,7 +812,7 @@ public final class BannercraftCraftEngine {
         try {
             Screen current = dev.ruokong.bannercraft.compat.ScreenCompat.currentScreen(mc);
             if (current instanceof LoomScreen) {
-                mc.setScreenAndShow(null);
+                dev.ruokong.bannercraft.compat.ScreenCompat.closeScreen(mc);
             }
         } catch (Throwable t) {
             LitematicaBannerCraft.LOGGER.warn("[织补][craft] 释放界面失败", t);
@@ -831,7 +831,7 @@ public final class BannercraftCraftEngine {
         try {
             Screen current = dev.ruokong.bannercraft.compat.ScreenCompat.currentScreen(mc);
             if (current instanceof LoomScreen) {
-                mc.setScreenAndShow(null);
+                dev.ruokong.bannercraft.compat.ScreenCompat.closeScreen(mc);
             } else if (current != null) {
                 requestStop();
             }
