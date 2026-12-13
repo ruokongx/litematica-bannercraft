@@ -24,6 +24,7 @@
 | 26.1 / 26.1.1 / 26.1.2 | `litematica-bannercraft-0.1.0+26.1.jar` | 0.27.15 | 0.28.13 | 0.155.3+26.1.2 |
 | 26.2 | `litematica-bannercraft-0.1.0+26.2.jar` | 0.28.9 | 0.29.7 | 0.161.2+26.2 |
 | 26.3 | `litematica-bannercraft-0.1.0+26.3.jar` | 0.29.2 | 0.30.3 | 0.169.0+26.3 |
+| 26.4 | `litematica-bannercraft-0.1.0+26.4.jar` | 0.30.0 | 0.31.0 | 0.169.4+26.4 |
 
 客户端 `mods/` 放入：Fabric API、Litematica、MaLiLib、本模组对应版本的 jar。
 

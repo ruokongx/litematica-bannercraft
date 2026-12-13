@@ -2,6 +2,21 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)；当前兼容 Minecraft 26.1 / 26.2 / 26.3。
 
+## [0.2.0] - 未发布（测试构建，2026-12-14）
+
+### 新增
+- 支持 **Minecraft 26.4**（Litematica 0.30.0 / MaLiLib 0.31.0 / Printer 3.2.3）。
+- 测试分支支持 **Minecraft 1.21.11**（Litematica 0.26.17 / MaLiLib 0.27.21 / Printer 3.2.1B）。
+- 测试分支支持 **Minecraft 1.21.1**（Litematica 0.19.61 / MaLiLib 0.21.10 / Printer 3.5.0-sakura.7）。
+
+### 兼容层
+- 26.4 的 MaLiLib 按钮回调 API 改为返回 boolean，已适配。
+- 1.21.x 使用标准 remap Loom + Mojang 映射、Java 21；容器点击、屏幕、资源键、NBT、热键、快捷栏选中槽位等差异统一走反射兼容层。
+- 1.21.1 的旧版 Litematica 投影方块实体使用原版 `CompoundTag`，已兼容解析；该版本没有 bricks / curly_border 图案物品，属于版本限制。
+
+### 说明
+- 以上新版本为测试构建，待游戏内验证后合并发布。
+
 ## [0.1.0] - 2026-12-14
 
 ### 新增
