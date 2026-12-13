@@ -155,7 +155,7 @@ public final class BannerDiffCalculator {
                 // 潜影盒里的旗帜（可选）：按容器组件展开一层
                 ItemContainerContents contents = stack.get(DataComponents.CONTAINER);
                 if (contents != null) {
-                    contents.nonEmptyItemCopyStream().forEach(inner -> {
+                    dev.ruokong.bannercraft.compat.ItemContainerContentsCompat.nonEmptyItems(contents).forEach(inner -> {
                         if (!inner.isEmpty() && inner.getItem() instanceof BannerItem) {
                             result.merge(BannerDesign.ofItem(inner), inner.getCount(), Integer::sum);
                         }

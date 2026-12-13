@@ -12,7 +12,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.BannerItem;
@@ -241,7 +240,7 @@ public final class BannercraftPlacementGuard {
         if (menuSlot < 0) {
             return AssistResult.NOT_FOUND;
         }
-        mc.gameMode.handleContainerInput(menu.containerId, menuSlot, selected, ContainerInput.SWAP, player);
+        dev.ruokong.bannercraft.compat.ContainerClickCompat.click(mc, menu, menuSlot, selected, dev.ruokong.bannercraft.compat.ContainerClickCompat.Kind.SWAP);
         LAST_INVENTORY_SWAP.set(now);
         logAssist("inventory", source, required);
         return AssistResult.SWAP_PENDING;

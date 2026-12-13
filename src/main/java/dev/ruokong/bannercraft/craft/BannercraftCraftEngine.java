@@ -21,7 +21,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ContainerInput;
+import dev.ruokong.bannercraft.compat.ContainerClickCompat;
 import net.minecraft.world.inventory.LoomMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.BannerItem;
@@ -572,7 +572,7 @@ public final class BannercraftCraftEngine {
             return;
         }
         missingRetries = 0;
-        click(menu, invSlot, ContainerInput.QUICK_MOVE);
+        click(menu, invSlot, ContainerClickCompat.Kind.QUICK_MOVE);
         actionCooldown = clickInterval();
     }
 
@@ -597,7 +597,7 @@ public final class BannercraftCraftEngine {
             return;
         }
         missingRetries = 0;
-        click(menu, invSlot, ContainerInput.QUICK_MOVE);
+        click(menu, invSlot, ContainerClickCompat.Kind.QUICK_MOVE);
         actionCooldown = clickInterval();
     }
 
@@ -626,7 +626,7 @@ public final class BannercraftCraftEngine {
             return;
         }
         missingRetries = 0;
-        click(menu, invSlot, ContainerInput.QUICK_MOVE);
+        click(menu, invSlot, ContainerClickCompat.Kind.QUICK_MOVE);
         actionCooldown = clickInterval();
     }
 
@@ -686,7 +686,7 @@ public final class BannercraftCraftEngine {
             return;
         }
         missingRetries = 0;
-        click(menu, menuSlotIndex(menu, resultSlot), ContainerInput.PICKUP);
+        click(menu, menuSlotIndex(menu, resultSlot), ContainerClickCompat.Kind.PICKUP);
         step = Step.STORE_RESULT;
         actionCooldown = 2;
     }
@@ -719,7 +719,7 @@ public final class BannercraftCraftEngine {
             return;
         }
         missingRetries = 0;
-        click(menu, free, ContainerInput.PICKUP);
+        click(menu, free, ContainerClickCompat.Kind.PICKUP);
         layerIndex++;
         step = Step.NEXT_LAYER;
         actionCooldown = 2;
@@ -933,7 +933,7 @@ public final class BannercraftCraftEngine {
                 finishedBanners, totalBanners, design.describe(), layer + 1, design.layers().size());
     }
 
-    private void click(LoomMenu menu, int slotIndex, ContainerInput input) {
+    private void click(LoomMenu menu, int slotIndex, ContainerClickCompat.Kind input) {
         if (slotIndex < 0) {
             return;
         }
@@ -941,7 +941,7 @@ public final class BannercraftCraftEngine {
         if (mc.gameMode == null || mc.player == null) {
             return;
         }
-        mc.gameMode.handleContainerInput(menu.containerId, slotIndex, 0, input, mc.player);
+        ContainerClickCompat.click(mc, menu, slotIndex, 0, input);
     }
 
     /** 背包满时的保底：把鼠标上的物品丢到地上（容器外点击）。 */
@@ -950,8 +950,8 @@ public final class BannercraftCraftEngine {
         if (menu.getCarried().isEmpty() || mc.gameMode == null || mc.player == null) {
             return;
         }
-        mc.gameMode.handleContainerInput(menu.containerId,
-                AbstractContainerMenu.SLOT_CLICKED_OUTSIDE, 0, ContainerInput.PICKUP, mc.player);
+        ContainerClickCompat.click(mc, menu,
+                AbstractContainerMenu.SLOT_CLICKED_OUTSIDE, 0, ContainerClickCompat.Kind.PICKUP);
         actionCooldown = clickInterval();
         message(StringUtils.translate("litematica_bannercraft.craft.dropped"));
     }
@@ -962,7 +962,7 @@ public final class BannercraftCraftEngine {
             return;
         }
         if (menu.getCarried().isEmpty()) {
-            click(menu, index, ContainerInput.PICKUP);
+            click(menu, index, ContainerClickCompat.Kind.PICKUP);
             actionCooldown = clickInterval();
             return;
         }
@@ -975,7 +975,7 @@ public final class BannercraftCraftEngine {
             dropCarried(menu);
             return;
         }
-        click(menu, free, ContainerInput.PICKUP);
+        click(menu, free, ContainerClickCompat.Kind.PICKUP);
         actionCooldown = clickInterval();
     }
 
