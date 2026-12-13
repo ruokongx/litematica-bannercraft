@@ -1,0 +1,40 @@
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Local dependency jars (downloaded by scripts/fetch-deps.ps1)
+libs/*.jar
+
+# IntelliJ / Eclipse
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+.classpath
+.project
+.settings/
+
+# Fabric Loom run artifacts
+run/
+remappedSrc/
+logs/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local research scratch (javap dumps, notes)
+.research/
+
+# Portable Minecraft launcher / game instance (HMCL, ~1 GB) - never commit
+Minecraft/
+
+# Release artifacts (scripts/package-release.ps1)
+dist/
+
+# 用户本地无关数据
+klpbbs-server-versions/
