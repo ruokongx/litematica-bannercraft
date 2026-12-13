@@ -40,7 +40,7 @@ public class BannercraftConfigScreen extends GuiConfigsBase {
         ButtonGeneric button = new ButtonGeneric(x, y, -1, 20,
                 StringUtils.translate(target.translationKey));
         button.setEnabled(currentTab != target);
-        this.addButton(button, (btn, mouseButton) -> {
+        dev.ruokong.bannercraft.compat.MalilibButtonCompat.addAction(this, button, () -> {
             currentTab = target;
             this.reCreateListWidget();
             if (this.getListWidget() != null) {

@@ -27,7 +27,8 @@ public abstract class GuiMainMenuMixin extends GuiBase {
 
         ButtonGeneric button = new ButtonGeneric(x, y, columnWidth, 20,
                 StringUtils.translate("litematica_bannercraft.gui.button.open_config"));
-        this.addButton(button, (btn, mouseButton) -> GuiBase.openGui(new BannercraftConfigScreen(this)));
+        dev.ruokong.bannercraft.compat.MalilibButtonCompat.addAction(this, button,
+                () -> GuiBase.openGui(new BannercraftConfigScreen(this)));
     }
 
     /** 复刻 Litematica 主菜单的列宽计算，保证与主菜单按钮同宽同列。 */
