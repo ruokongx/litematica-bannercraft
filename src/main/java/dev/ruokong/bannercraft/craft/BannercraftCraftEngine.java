@@ -214,13 +214,25 @@ public final class BannercraftCraftEngine {
         // 只要能凑齐「一面完整旗帜」的材料就可以先开工；缺的那几面织到时再停下等补料
         int craftable = 0;
         BannerDesign firstBlocked = null;
+        BannerDesign firstUnsupported = null;
         for (Map.Entry<BannerDesign, Integer> entry : need.entrySet()) {
             BannerDesign design = entry.getKey();
             if (canCompleteOneBanner(player, design, detectProgress(player, design))) {
                 craftable++;
-            } else if (firstBlocked == null) {
-                firstBlocked = design;
+            } else {
+                if (firstBlocked == null) {
+                    firstBlocked = design;
+                }
+                if (firstUnsupported == null && BannerPatternIndex.firstUncraftablePattern(design) != null) {
+                    firstUnsupported = design;
+                }
             }
+        }
+        if (craftable == 0 && firstUnsupported != null) {
+            String unsupported = BannerPatternIndex.firstUncraftablePattern(firstUnsupported);
+            message(StringUtils.translate("litematica_bannercraft.craft.unsupported_pattern",
+                    dev.ruokong.bannercraft.core.BannerNames.pattern(unsupported)));
+            return;
         }
         if (craftable == 0) {
             List<String> shortfalls = firstBlocked == null
@@ -454,6 +466,9 @@ public final class BannercraftCraftEngine {
 
     /** 这面旗（从 progress 层开始）能否用现有材料完整织完。 */
     private boolean canCompleteOneBanner(LocalPlayer player, BannerDesign design, int progress) {
+        if (BannerPatternIndex.firstUncraftablePattern(design) != null) {
+            return false;
+        }
         if (progress >= design.layers().size()) {
             return true;
         }
@@ -604,8 +619,8 @@ public final class BannercraftCraftEngine {
     private void prepPattern(LocalPlayer player, LoomMenu menu, BannerLayer layer) {
         Item patternItem = BannerPatternIndex.itemFor(layer.patternId());
         if (patternItem == null) {
-            step = Step.SELECT_PATTERN;
-            actionCooldown = 1;
+            abortWithMessage(StringUtils.translate("litematica_bannercraft.craft.unsupported_pattern",
+                    dev.ruokong.bannercraft.core.BannerNames.pattern(layer.patternId())), true);
             return;
         }
         ItemStack inPatternSlot = menu.getPatternSlot().getItem();

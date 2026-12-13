@@ -205,6 +205,7 @@
   "litematica_bannercraft.craft.missing_blank": "§6[BannerCraft] §cMissing material: %s",
   "litematica_bannercraft.craft.missing_dye": "§6[BannerCraft] §cMissing material: %s",
   "litematica_bannercraft.craft.missing_pattern": "§6[BannerCraft] §cMissing material: %s",
+  "litematica_bannercraft.craft.unsupported_pattern": "§6[BannerCraft] §cThis version has no pattern item for \"%s\" (requires 1.21.2+), cannot craft",
   "litematica_bannercraft.craft.no_space": "§6[BannerCraft] §cNo free inventory slot",
   "litematica_bannercraft.craft.state_lost": "§6[BannerCraft] §cCrafting state lost (press the key again to restart)",
   "litematica_bannercraft.craft.menu_closed": "§6[BannerCraft] §cThe loom container was closed, crafting stopped",

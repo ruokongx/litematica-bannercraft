@@ -205,6 +205,7 @@
   "litematica_bannercraft.craft.missing_blank": "§6[织补] §c缺少材料：%s",
   "litematica_bannercraft.craft.missing_dye": "§6[织补] §c缺少材料：%s",
   "litematica_bannercraft.craft.missing_pattern": "§6[织补] §c缺少材料：%s",
+  "litematica_bannercraft.craft.unsupported_pattern": "§6[织补] §c该版本没有「%s」图案的物品（需要 1.21.2+），无法合成",
   "litematica_bannercraft.craft.no_space": "§6[织补] §c背包没有空位",
   "litematica_bannercraft.craft.state_lost": "§6[织补] §c合成状态丢失（再按一次开关键重新开始）",
   "litematica_bannercraft.craft.menu_closed": "§6[织补] §c织布机容器被关闭，合成已停止",

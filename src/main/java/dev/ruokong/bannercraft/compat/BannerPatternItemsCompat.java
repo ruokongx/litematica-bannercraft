@@ -5,6 +5,7 @@ import net.minecraft.world.item.Items;
 
 import java.lang.reflect.Field;
 import java.util.LinkedHashMap;
+import java.util.Set;
 import java.util.Map;
 
 /**
@@ -17,6 +18,9 @@ public final class BannerPatternItemsCompat {
     }
 
     private static final Map<String, Item> ITEMS = new LinkedHashMap<>();
+    private static final Set<String> REQUIRES_ITEM = Set.of(
+            "flower", "creeper", "skull", "mojang", "globe", "piglin",
+            "flow", "guster", "bricks", "curly_border");
 
     static {
         put("flower", "FLOWER_BANNER_PATTERN");
@@ -65,4 +69,8 @@ public final class BannerPatternItemsCompat {
     public static boolean requiresPatternItem(String patternId) {
         return ITEMS.containsKey(patternId);
     }
-}
+
+    /** 该版本理论上需要图案物品、但当前版本没有这个物品（如 1.21.1 的 bricks/curly_border）。 */
+    public static boolean isUncraftable(String patternId) {
+        return REQUIRES_ITEM.contains(patternId) && !ITEMS.containsKey(patternId);
+    }}

@@ -24,4 +24,22 @@ public final class BannerPatternIndex {
     public static boolean requiresPatternItem(String patternId) {
         return BannerPatternItemsCompat.requiresPatternItem(BannerLayer.normalizePatternId(patternId));
     }
-}
+
+
+    /** 该图案在当前版本没有对应图案物品，无法用织布机合成。 */
+    public static boolean isUncraftablePattern(String patternId) {
+        return BannerPatternItemsCompat.isUncraftable(BannerLayer.normalizePatternId(patternId));
+    }
+
+    /** 返回该设计里第一个无法合成的图案 id；没有则返回 null。 */
+    public static String firstUncraftablePattern(BannerDesign design) {
+        if (design == null) {
+            return null;
+        }
+        for (BannerLayer layer : design.layers()) {
+            if (isUncraftablePattern(layer.patternId())) {
+                return layer.patternId();
+            }
+        }
+        return null;
+    }}
