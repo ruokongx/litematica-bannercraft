@@ -37,7 +37,12 @@ public final class NbtCompat {
         if (tag == null) {
             return null;
         }
-        return invoke(tag, "getList", String.class, key);
+        Object list = invoke(tag, "getList", String.class, key);
+        if (list != null) {
+            return list;
+        }
+        // 1.21.x 的 CompoundTag 只有 getList(String, int)；10 = CompoundTag 元素类型
+        return invoke(tag, "getList", String.class, key, int.class, 10);
     }
 
     public static int size(Object list) {
