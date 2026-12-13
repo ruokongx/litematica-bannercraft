@@ -1,8 +1,8 @@
-name: build
+name: build-1.21.11
 
 on:
   push:
-    branches: [main]
+    branches: [mc-1.21.11]
   pull_request:
   workflow_dispatch:
 
@@ -11,18 +11,7 @@ permissions:
 
 jobs:
   build:
-    name: build (${{ matrix.label }})
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - label: "26.3"
-            args: "-PtargetMc=26.3"
-          - label: "26.2"
-            args: "-PtargetMc=26.2 -PtargetFabric=0.161.2+26.2 -PtargetLitematica=0.28.9 -PtargetMalilib=0.29.7"
-          - label: "26.1"
-            args: "-PtargetMc=26.1 -PtargetFabric=0.155.3+26.1.2 -PtargetLitematica=0.27.15 -PtargetLitematicaMc=26.1.2 -PtargetMalilib=0.28.13 -PtargetMalilibMc=26.1.2"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -42,7 +31,7 @@ jobs:
       - name: Build
         run: |
           chmod +x gradlew
-          ./gradlew build --no-daemon ${{ matrix.args }}
+          ./gradlew build --no-daemon
 
       - name: Verify fabric.mod.json dependencies
         run: |
@@ -55,6 +44,6 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: litematica-bannercraft-${{ matrix.label }}
+          name: litematica-bannercraft-1.21.11
           path: build/libs/*.jar
           if-no-files-found: error
