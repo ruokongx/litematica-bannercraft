@@ -30,6 +30,8 @@ dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     mappings loom.officialMojangMappings()
 
+    // Loom remap（Mercury）解析依赖源码时需要 JSR305 注解类型
+    compileOnly "com.google.code.findbugs:jsr305:3.0.2"
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 
