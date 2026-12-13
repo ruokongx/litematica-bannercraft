@@ -1,0 +1,147 @@
+plugins {
+    // Non-remapping Loom plugin: required for Minecraft 26.1+ (unobfuscated game).
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+    id 'maven-publish'
+}
+
+def targetMc = (project.findProperty('targetMc') ?: project.minecraft_version) as String
+def targetFabric = (project.findProperty('targetFabric') ?: project.fabric_version) as String
+def targetLitematica = (project.findProperty('targetLitematica') ?: project.litematica_version) as String
+def targetMalilib = (project.findProperty('targetMalilib') ?: project.malilib_version) as String
+// Litematica / MaLiLib 的产物路径里的 MC 后缀（26.1.x 官方只发布 26.1.2 构建，但可跑在 26.1 上）
+def litematicaArtifactMc = (project.findProperty('targetLitematicaMc') ?: targetMc) as String
+def malilibArtifactMc = (project.findProperty('targetMalilibMc') ?: targetMc) as String
+
+def versionSuffix = targetMc == project.minecraft_version ? '' : "+${targetMc}"
+version = project.mod_version + versionSuffix
+group = project.maven_group
+
+base {
+    archivesName = targetMc == project.minecraft_version
+            ? project.archives_base_name
+            : project.archives_base_name + "-" + targetMc
+}
+
+repositories {
+    mavenCentral()
+    // Litematica / MaLiLib official maven (sakura-ryoko LTS builds)
+    maven {
+        name = 'masa'
+        url = 'https://masa.dy.fi/maven/sakura-ryoko'
+        content {
+            includeGroup 'fi.dy.masa.litematica'
+            includeGroup 'fi.dy.masa.malilib'
+        }
+    }
+}
+
+configurations {
+    // Jars copied into run/mods/ so runClient loads Litematica + MaLiLib during development.
+    devMods {
+        canBeConsumed = false
+        canBeResolved = true
+        transitive = false
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${targetMc}"
+    // No mappings dependency: Minecraft 26.1+ ships unobfuscated with Mojang names.
+
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${targetFabric}"
+
+    // Third-party client mods: compile against the target MC version's builds.
+    // Non-remapping Loom has no `modImplementation`; plain compileOnly is correct here.
+    // transitive = false: their POMs reference jar-in-jar libs (e.g. conditional-mixin)
+    // that are not published to public maven; we only need the mods' own API classes.
+    compileOnly("fi.dy.masa.litematica:litematica-fabric-${litematicaArtifactMc}:${targetLitematica}") {
+        transitive = false
+    }
+    compileOnly("fi.dy.masa.malilib:malilib-fabric-${malilibArtifactMc}:${targetMalilib}") {
+        transitive = false
+    }
+
+    devMods "fi.dy.masa.litematica:litematica-fabric-${litematicaArtifactMc}:${targetLitematica}"
+    devMods "fi.dy.masa.malilib:malilib-fabric-${malilibArtifactMc}:${targetMalilib}"
+}
+
+tasks.register('syncDevMods', Copy) {
+    group = 'fabric'
+    description = 'Copies Litematica/MaLiLib jars into run/mods for runClient.'
+    from configurations.devMods
+    into layout.projectDirectory.dir('run/mods')
+}
+
+// Loom generates runClient; make dev mods available before launching.
+tasks.matching { it.name == 'runClient' }.configureEach {
+    dependsOn 'syncDevMods'
+}
+
+processResources {
+    inputs.property "version", project.version
+    // 鎸夌洰鏍囩増鏈敓鎴愪緷璧栧０鏄庯紙26.2 / 26.3 鐨?Litematica銆丮aLiLib 鐗堟湰涓嶅悓锛?
+    def mcDep = "~${targetMc}"
+    // 26.1 / 26.1.1 / 26.1.2 共用一个 jar，兼容整个 26.1.x
+    if (targetMc.startsWith("26.1")) {
+        mcDep = "~26.1"
+    }
+    def litematicaDep
+    def malilibDep
+    switch (targetMc) {
+        case "26.1":
+        case "26.1.1":
+        case "26.1.2":
+            // 26.1.x 共用一套依赖：Litematica / MaLiLib 官方只发布 26.1.2 构建，
+            // 但它们的 minecraft 依赖是 ~26.1，26.1 / 26.1.1 也能加载。
+            litematicaDep = ">=0.27.15 <0.28.0-"
+            malilibDep = ">=0.28.13 <0.29.0-"
+            break
+        case "26.2":
+            litematicaDep = ">=0.28.9 <0.29.0-"
+            malilibDep = ">=0.29.7 <0.30.0-"
+            break
+        default:
+            litematicaDep = ">=0.29.2 <0.30.0-"
+            malilibDep = ">=0.30.3 <0.31.0-"
+            break
+    }
+    inputs.property "mcDep", mcDep
+    inputs.property "litematicaDep", litematicaDep
+    inputs.property "malilibDep", malilibDep
+    filesMatching("fabric.mod.json") {
+        expand version: project.version,
+                minecraft_dep: mcDep,
+                litematica_dep: litematicaDep,
+                malilib_dep: malilibDep
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.encoding = "UTF-8"
+    it.options.release = 25
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+    withSourcesJar()
+}
+
+jar {
+    from("LICENSE") {
+        rename { "${it}_${project.base.archivesName.get()}" }
+    }
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            artifactId = project.archives_base_name
+            from components.java
+        }
+    }
+    repositories {
+    }
+}

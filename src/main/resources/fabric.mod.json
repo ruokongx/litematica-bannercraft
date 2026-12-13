@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "litematica_bannercraft",
+  "version": "${version}",
+  "name": "Litematica BannerCraft",
+  "description": "织补 —— 给投影补上织布的那一环。读投影、算缺旗、后台织旗、守住放置关。",
+  "authors": [
+    "ruokongx"
+  ],
+  "contact": {},
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.ruokong.bannercraft.LitematicaBannerCraft"
+    ]
+  },
+  "mixins": [
+    "litematica_bannercraft.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "${minecraft_dep}",
+    "java": ">=25",
+    "fabric-api": "*",
+    "litematica": "${litematica_dep}",
+    "malilib": "${malilib_dep}"
+  }
+}
