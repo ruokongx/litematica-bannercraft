@@ -13,7 +13,6 @@ import fi.dy.masa.litematica.schematic.container.LitematicaBlockStateContainer;
 import fi.dy.masa.litematica.schematic.placement.SchematicPlacement;
 import fi.dy.masa.litematica.schematic.placement.SchematicPlacementManager;
 import fi.dy.masa.litematica.schematic.placement.SubRegionPlacement;
-import fi.dy.masa.malilib.util.data.tag.CompoundData;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
@@ -103,7 +102,7 @@ public final class BannercraftSelfTest {
         Path file = Path.of(schematicPath);
         Path dir = file.toAbsolutePath().getParent();
         String fileName = file.getFileName().toString();
-        LitematicaSchematic schematic = LitematicaSchematic.createFromFile(dir, fileName);
+        LitematicaSchematic schematic = dev.ruokong.bannercraft.compat.LitematicaSchematicCompat.createFromFile(dir, fileName);
         if (schematic == null) {
             LitematicaBannerCraft.LOGGER.error("[织补][selftest] 读取投影失败: {}", file.toAbsolutePath());
             return;
@@ -120,7 +119,7 @@ public final class BannercraftSelfTest {
         int commands = 0;
         for (String region : schematic.getAreaPositions().keySet()) {
             LitematicaBlockStateContainer container = schematic.getSubRegionContainer(region);
-            Map<BlockPos, CompoundData> blockEntities = schematic.getBlockEntityMapForRegion(region);
+            Map<BlockPos, ?> blockEntities = schematic.getBlockEntityMapForRegion(region);
             SubRegionPlacement subRegion = placement.getRelativeSubRegionPlacement(region);
             if (container == null || subRegion == null) {
                 continue;
@@ -184,8 +183,8 @@ public final class BannercraftSelfTest {
         return property.getName() + "=" + property.getName(blockState.getValue(property));
     }
 
-    private static String bannerNbt(BlockState blockState, Map<BlockPos, CompoundData> blockEntities, BlockPos relPos) {
-        CompoundData blockEntityData = blockEntities != null ? blockEntities.get(relPos) : null;
+    private static String bannerNbt(BlockState blockState, Map<BlockPos, ?> blockEntities, BlockPos relPos) {
+        Object blockEntityData = blockEntities != null ? blockEntities.get(relPos) : null;
         if (blockEntityData == null) {
             return "";
         }

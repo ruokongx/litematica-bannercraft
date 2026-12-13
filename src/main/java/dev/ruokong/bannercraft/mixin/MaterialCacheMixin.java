@@ -4,9 +4,9 @@ import dev.ruokong.bannercraft.core.BannerDesign;
 import dev.ruokong.bannercraft.core.BannerLayer;
 import dev.ruokong.bannercraft.runtime.BannercraftState;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -76,9 +76,14 @@ public abstract class MaterialCacheMixin {
             List<BannerPatternLayers.Layer> layers = new ArrayList<>(design.layers().size());
             for (BannerLayer layer : design.layers()) {
                 String raw = BannerLayer.normalizePatternId(layer.patternId());
-                var holder = registry.get(Identifier.withDefaultNamespace(raw)).orElse(null);
+                Object holder = dev.ruokong.bannercraft.compat.BannerPatternCompat.findHolder(level, raw);
                 if (holder != null) {
-                    layers.add(new BannerPatternLayers.Layer(holder, layer.color()));
+                    @SuppressWarnings("unchecked")
+                    Holder<Object> patternHolder = (Holder<Object>) holder;
+                    @SuppressWarnings({"rawtypes", "unchecked"})
+                    BannerPatternLayers.Layer patternLayer =
+                            new BannerPatternLayers.Layer((net.minecraft.core.Holder) patternHolder, layer.color());
+                    layers.add(patternLayer);
                 }
             }
             if (!layers.isEmpty()) {

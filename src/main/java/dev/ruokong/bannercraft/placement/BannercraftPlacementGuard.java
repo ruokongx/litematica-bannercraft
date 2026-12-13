@@ -221,9 +221,9 @@ public final class BannercraftPlacementGuard {
         if (source < 0) {
             return AssistResult.NOT_FOUND;
         }
-        int selected = inventory.getSelectedSlot();
+        int selected = dev.ruokong.bannercraft.compat.InventorySelectionCompat.getSelected(inventory);
         if (source < 9) {
-            inventory.setSelectedSlot(source);
+            dev.ruokong.bannercraft.compat.InventorySelectionCompat.setSelected(inventory, source);
             mc.getConnection().send(new ServerboundSetCarriedItemPacket(source));
             logAssist("hotbar", source, required);
             return AssistResult.READY;
@@ -293,13 +293,13 @@ public final class BannercraftPlacementGuard {
             return true;
         }
         Inventory inventory = player.getInventory();
-        int selected = inventory.getSelectedSlot();
+        int selected = dev.ruokong.bannercraft.compat.InventorySelectionCompat.getSelected(inventory);
         for (int i = 0; i < 9; i++) {
             ItemStack stack = inventory.getItem(i);
             if (!stack.isEmpty() && stack.getItem() instanceof BannerItem
                     && required.equals(BannerDesign.ofItem(stack))) {
                 if (i != selected) {
-                    inventory.setSelectedSlot(i);
+                    dev.ruokong.bannercraft.compat.InventorySelectionCompat.setSelected(inventory, i);
                     mc.getConnection().send(new ServerboundSetCarriedItemPacket(i));
                     logAssist("hotbar-select", i, required);
                 }

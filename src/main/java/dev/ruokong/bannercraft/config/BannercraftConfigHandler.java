@@ -87,12 +87,12 @@ public final class BannercraftConfigHandler implements IConfigHandler {
         }
         boolean changed = false;
         try {
-            if ("R".equals(BannercraftConfig.RESCAN.getHotkeyStringValue())) {
-                BannercraftConfig.RESCAN.setHotkeyStringValue("");
+            if ("R".equals(dev.ruokong.bannercraft.compat.ConfigHotkeyCompat.value(BannercraftConfig.RESCAN))) {
+                dev.ruokong.bannercraft.compat.ConfigHotkeyCompat.setValue(BannercraftConfig.RESCAN, "");
                 changed = true;
             }
-            if ("H".equals(BannercraftConfig.TOGGLE_HUD.getHotkeyStringValue())) {
-                BannercraftConfig.TOGGLE_HUD.setHotkeyStringValue("");
+            if ("H".equals(dev.ruokong.bannercraft.compat.ConfigHotkeyCompat.value(BannercraftConfig.TOGGLE_HUD))) {
+                dev.ruokong.bannercraft.compat.ConfigHotkeyCompat.setValue(BannercraftConfig.TOGGLE_HUD, "");
                 changed = true;
             }
         } catch (Throwable ignored) {
