@@ -216,5 +216,17 @@
   "litematica_bannercraft.message.mod_off": "§6[织补] §c已关闭",
   "litematica_bannercraft.message.disabled_hint": "§6[织补] §c当前已关闭，按 K 开启",
   "litematica_bannercraft.craft.skipped_unsupported": "§6[织补] §e已跳过 %s 面缺少图案物品、无法合成的旗",
-  "litematica_bannercraft.craft.started_skipped": "§6[织补] §f开始合成 %s 面 §7（库存已抵扣 %s；已跳过 %s 面：该版本没有「%s」图案物品）"
+  "litematica_bannercraft.craft.started_skipped": "§6[织补] §f开始合成 %s 面 §7（库存已抵扣 %s；已跳过 %s 面：该版本没有「%s」图案物品）",
+  "litematica_bannercraft.config.prettyName.preloadHotbarBanners": "自动预置快捷栏",
+  "litematica_bannercraft.config.name.preloadHotbarBanners": "自动预置快捷栏",
+  "litematica_bannercraft.config.comment.preloadHotbarBanners": "把背包里的正确图案旗提前放到快捷栏，减少打印机抢空白旗。",
+  "litematica_bannercraft.config.prettyName.preloadHotbarSlots": "预置槽位",
+  "litematica_bannercraft.config.name.preloadHotbarSlots": "预置槽位",
+  "litematica_bannercraft.config.comment.preloadHotbarSlots": "1-9 的快捷栏槽位，逗号分隔；默认 7,8,9，避开打印机常用槽/当前手持槽。",
+  "litematica_bannercraft.config.prettyName.preloadOnlyEmpty": "只用空槽",
+  "litematica_bannercraft.config.name.preloadOnlyEmpty": "只用空槽",
+  "litematica_bannercraft.config.comment.preloadOnlyEmpty": "开启时不会挤掉玩家已有工具/物品；关闭也只替换快捷栏里的旗帜。",
+  "litematica_bannercraft.config.prettyName.preloadInterval": "预置间隔",
+  "litematica_bannercraft.config.name.preloadInterval": "预置间隔",
+  "litematica_bannercraft.config.comment.preloadInterval": "预置检查间隔（tick）。"
 }

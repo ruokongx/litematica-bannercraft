@@ -5,6 +5,7 @@ import fi.dy.masa.malilib.config.options.ConfigBoolean;
 import fi.dy.masa.malilib.config.options.ConfigHotkey;
 import fi.dy.masa.malilib.config.options.ConfigInteger;
 import fi.dy.masa.malilib.config.options.ConfigOptionList;
+import fi.dy.masa.malilib.config.options.ConfigString;
 import dev.ruokong.bannercraft.runtime.PrinterMode;
 
 import java.util.List;
@@ -73,6 +74,16 @@ public final class BannercraftConfig {
     public static final ConfigBoolean ASSIST_HOTBAR_ONLY = new ConfigBoolean("assistHotbarOnly", false,
             "自动换正确旗帜时只在快捷栏内切换，不从背包搬物品（部分打印机对背包改动敏感时打开）。").apply(I18N_PREFIX);
 
+    /** 快捷栏预置：把背包里的正确图案旗提前放到打印机不用的快捷栏槽。 */
+    public static final ConfigBoolean PRELOAD_HOTBAR_BANNERS = new ConfigBoolean("preloadHotbarBanners", true,
+            "自动把背包里设计正确的图案旗预置到快捷栏，减少打印机反复切空白旗；不会动打印机/玩家常用槽位。").apply(I18N_PREFIX);
+    public static final ConfigString PRELOAD_HOTBAR_SLOTS = new ConfigString("preloadHotbarSlots", "7,8,9",
+            "预置使用的快捷栏槽位（1-9，逗号分隔；默认最后 3 格，避开打印机常用槽和当前手持槽）。").apply(I18N_PREFIX);
+    public static final ConfigBoolean PRELOAD_ONLY_EMPTY = new ConfigBoolean("preloadOnlyEmpty", true,
+            "只使用空的快捷栏槽；开启时不会挤掉玩家已有的工具/物品。").apply(I18N_PREFIX);
+    public static final ConfigInteger PRELOAD_INTERVAL = new ConfigInteger("preloadInterval", 10, 1, 100,
+            "快捷栏预置检查间隔（tick）。").apply(I18N_PREFIX);
+
     // ---- 打印机适配（自动按版本识别分支；选项自动设为该版本推荐值，可手动改，换打印机后自动重置） ----
     public static final ConfigOptionList PRINTER_STRATEGY = new ConfigOptionList("printerStrategy",
             PrinterMode.ASSIST, "打印机适配策略：识别到打印机后自动设为该版本的推荐值（当前各分支推荐「拦截 + 换手」），也可以手动改成别的；换上其它版本打印机会自动重置为新版本推荐值。").apply(I18N_PREFIX);
@@ -133,9 +144,13 @@ public final class BannercraftConfig {
             INTERCEPT_COOLDOWN,
             INTERCEPT_NOTIFY,
             INTERCEPT_MANUAL,
+            PRINTER_STRATEGY,
             ASSIST_BANNER_SWITCH,
             ASSIST_HOTBAR_ONLY,
-            PRINTER_STRATEGY
+            PRELOAD_HOTBAR_BANNERS,
+            PRELOAD_HOTBAR_SLOTS,
+            PRELOAD_ONLY_EMPTY,
+            PRELOAD_INTERVAL
     );
 
     /** 表单里显示的普通选项（顺序即配置文件里的顺序）。 */
@@ -162,17 +177,21 @@ public final class BannercraftConfig {
             INTERCEPT_COOLDOWN,
             INTERCEPT_NOTIFY,
             INTERCEPT_MANUAL,
+            PRINTER_STRATEGY,
             ASSIST_BANNER_SWITCH,
             ASSIST_HOTBAR_ONLY,
-            PRINTER_STRATEGY
+            PRELOAD_HOTBAR_BANNERS,
+            PRELOAD_HOTBAR_SLOTS,
+            PRELOAD_ONLY_EMPTY,
+            PRELOAD_INTERVAL
     );
 
     public static final List<ConfigHotkey> HOTKEYS = List.of(
             OPEN_CONFIG,
+            TOGGLE_MOD,
             START_CRAFT,
             RESCAN,
-            TOGGLE_HUD,
-            TOGGLE_MOD
+            TOGGLE_HUD
     );
 
     public static boolean enabled() {

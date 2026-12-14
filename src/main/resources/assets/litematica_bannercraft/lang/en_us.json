@@ -216,5 +216,17 @@
   "litematica_bannercraft.message.mod_off": "§6[BannerCraft] §cDisabled",
   "litematica_bannercraft.message.disabled_hint": "§6[BannerCraft] §cDisabled; press K to enable",
   "litematica_bannercraft.craft.skipped_unsupported": "§6[BannerCraft] §eSkipped %s banner(s) that cannot be crafted (missing pattern item)",
-  "litematica_bannercraft.craft.started_skipped": "§6[BannerCraft] §fStarted %s banner(s) §7(skipped %s unavailable: this version has no %s pattern item)"
+  "litematica_bannercraft.craft.started_skipped": "§6[BannerCraft] §fStarted %s banner(s) §7(skipped %s unavailable: this version has no %s pattern item)",
+  "litematica_bannercraft.config.prettyName.preloadHotbarBanners": "Preload hotbar banners",
+  "litematica_bannercraft.config.name.preloadHotbarBanners": "Preload hotbar banners",
+  "litematica_bannercraft.config.comment.preloadHotbarBanners": "Move crafted banners from the inventory into reserved hotbar slots.",
+  "litematica_bannercraft.config.prettyName.preloadHotbarSlots": "Preload slots",
+  "litematica_bannercraft.config.name.preloadHotbarSlots": "Preload slots",
+  "litematica_bannercraft.config.comment.preloadHotbarSlots": "Hotbar slots 1-9, comma separated; default 7,8,9 to avoid printer slots and the held slot.",
+  "litematica_bannercraft.config.prettyName.preloadOnlyEmpty": "Only empty slots",
+  "litematica_bannercraft.config.name.preloadOnlyEmpty": "Only empty slots",
+  "litematica_bannercraft.config.comment.preloadOnlyEmpty": "When enabled, never replaces tools or items already in the hotbar.",
+  "litematica_bannercraft.config.prettyName.preloadInterval": "Preload interval",
+  "litematica_bannercraft.config.name.preloadInterval": "Preload interval",
+  "litematica_bannercraft.config.comment.preloadInterval": "Preload check interval in ticks."
 }
