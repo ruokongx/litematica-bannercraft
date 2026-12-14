@@ -660,6 +660,15 @@ public final class BannercraftCraftEngine {
         }
         int targetIndex = patternIndex(menu, layer.patternId());
         if (targetIndex < 0) {
+            if (missingRetries == 0) {
+                ItemStack inPatternSlot = menu.getPatternSlot().getItem();
+                LitematicaBannerCraft.LOGGER.warn(
+                        "[织补][craft] 找不到图案索引: layer={}, pattern={}, patternItem={}, slotItem={}, selectable={}",
+                        layerIndex, layer.patternId(),
+                        BannerPatternIndex.itemFor(layer.patternId()),
+                        inPatternSlot.isEmpty() ? "empty" : inPatternSlot.getItem(),
+                        menu.getSelectablePatterns().size());
+            }
             if (++missingRetries > maxSyncRetries()) {
                 syncTimeout("selectPattern");
             } else if (!recoverSyncWait("selectPattern")) {
@@ -1112,6 +1121,22 @@ public final class BannercraftCraftEngine {
             var key = patterns.get(i).unwrapKey();
             if (key.isPresent() && key.get().identifier().getPath().equals(normalized)) {
                 return i;
+            }
+        }
+        // 无头合成时客户端的 selectablePatterns 有时会晚一拍/为空，
+        // 但图案槽里的图案物品本身带有 PROVIDES_BANNER_PATTERNS，可直接按同一顺序算按钮索引。
+        ItemStack patternStack = menu.getPatternSlot().getItem();
+        if (!patternStack.isEmpty()) {
+            var provided = patternStack.get(DataComponents.PROVIDES_BANNER_PATTERNS);
+            if (provided != null) {
+                int index = 0;
+                for (Holder<BannerPattern> holder : provided) {
+                    var key = holder.unwrapKey();
+                    if (key.isPresent() && key.get().identifier().getPath().equals(normalized)) {
+                        return index;
+                    }
+                    index++;
+                }
             }
         }
         return -1;
