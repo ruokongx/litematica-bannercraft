@@ -188,13 +188,20 @@ public final class BannercraftCraftEngine {
         int wanted = 0;
         int coveredByInventory = 0;
         int skippedUnsupported = 0;
+        BannerDesign firstSkipped = null;
+        java.util.LinkedHashSet<String> skippedPatternNames = new java.util.LinkedHashSet<>();
         for (DesignCount designCount : diff.missingDesigns()) {
             BannerDesign design = designCount.design();
             if (design.layers().isEmpty() || !design.isLoomCraftable()) {
                 continue;
             }
-            if (BannerPatternIndex.firstUncraftablePattern(design) != null) {
+            String unsupportedPattern = BannerPatternIndex.firstUncraftablePattern(design);
+            if (unsupportedPattern != null) {
                 skippedUnsupported += designCount.count();
+                if (firstSkipped == null) {
+                    firstSkipped = design;
+                }
+                skippedPatternNames.add(dev.ruokong.bannercraft.core.BannerNames.pattern(unsupportedPattern));
                 continue;
             }
             int already = Math.min(owned.getOrDefault(design, 0), designCount.count());
@@ -212,9 +219,10 @@ public final class BannercraftCraftEngine {
             wanted += count;
         }
         if (need.isEmpty()) {
-            if (skippedUnsupported > 0) {
-                message(StringUtils.translate("litematica_bannercraft.craft.skipped_unsupported",
-                        skippedUnsupported));
+            if (firstSkipped != null) {
+                String unsupported = BannerPatternIndex.firstUncraftablePattern(firstSkipped);
+                message(StringUtils.translate("litematica_bannercraft.craft.unsupported_pattern",
+                        dev.ruokong.bannercraft.core.BannerNames.pattern(unsupported)));
             } else {
                 message(StringUtils.translate("litematica_bannercraft.craft.already_have"));
             }
@@ -271,9 +279,14 @@ public final class BannercraftCraftEngine {
         loomPos = null;
         stopRequested = false;
         if (skippedUnsupported > 0) {
-            LitematicaBannerCraft.LOGGER.info("[织补][craft] 跳过 {} 面缺少图案物品、无法合成的旗", skippedUnsupported);
+            LitematicaBannerCraft.LOGGER.info("[织补][craft] 跳过 {} 面缺少图案物品、无法合成的旗：{}",
+                    skippedUnsupported, String.join("、", skippedPatternNames));
         }
-        if (craftable < wanted) {
+        if (skippedUnsupported > 0) {
+            message(StringUtils.translate("litematica_bannercraft.craft.started_skipped",
+                    wanted, coveredByInventory, skippedUnsupported,
+                    String.join("、", skippedPatternNames)));
+        } else if (craftable < wanted) {
             message(StringUtils.translate("litematica_bannercraft.craft.started_partial",
                     wanted, coveredByInventory, craftable));
         } else {
@@ -302,15 +315,20 @@ public final class BannercraftCraftEngine {
         }
         resume = null;
         jobs.clear();
+        String firstResumeUnsupported = null;
         for (Job job : state.jobs) {
-            if (BannerPatternIndex.firstUncraftablePattern(job.design) != null) {
+            String unsupported = BannerPatternIndex.firstUncraftablePattern(job.design);
+            if (unsupported != null) {
+                if (firstResumeUnsupported == null) {
+                    firstResumeUnsupported = unsupported;
+                }
                 continue;
             }
             jobs.addLast(new Job(job.design, job.remaining));
         }
         if (jobs.isEmpty()) {
-            message(StringUtils.translate("litematica_bannercraft.craft.skipped_unsupported",
-                    state.jobs.size()));
+            message(StringUtils.translate("litematica_bannercraft.craft.unsupported_pattern",
+                    dev.ruokong.bannercraft.core.BannerNames.pattern(firstResumeUnsupported)));
             resume = null;
             return true;
         }

@@ -215,5 +215,6 @@
   "litematica_bannercraft.message.mod_on": "§6[织补] §a已启用",
   "litematica_bannercraft.message.mod_off": "§6[织补] §c已关闭",
   "litematica_bannercraft.message.disabled_hint": "§6[织补] §c当前已关闭，按 K 开启",
-  "litematica_bannercraft.craft.skipped_unsupported": "§6[织补] §e已跳过 %s 面缺少图案物品、无法合成的旗"
+  "litematica_bannercraft.craft.skipped_unsupported": "§6[织补] §e已跳过 %s 面缺少图案物品、无法合成的旗",
+  "litematica_bannercraft.craft.started_skipped": "§6[织补] §f开始合成 %s 面 §7（库存已抵扣 %s；已跳过 %s 面：该版本没有「%s」图案物品）"
 }

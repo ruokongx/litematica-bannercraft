@@ -215,5 +215,6 @@
   "litematica_bannercraft.message.mod_on": "§6[BannerCraft] §aEnabled",
   "litematica_bannercraft.message.mod_off": "§6[BannerCraft] §cDisabled",
   "litematica_bannercraft.message.disabled_hint": "§6[BannerCraft] §cDisabled; press K to enable",
-  "litematica_bannercraft.craft.skipped_unsupported": "§6[BannerCraft] §eSkipped %s banner(s) that cannot be crafted (missing pattern item)"
+  "litematica_bannercraft.craft.skipped_unsupported": "§6[BannerCraft] §eSkipped %s banner(s) that cannot be crafted (missing pattern item)",
+  "litematica_bannercraft.craft.started_skipped": "§6[BannerCraft] §fStarted %s banner(s) §7(skipped %s unavailable: this version has no %s pattern item)"
 }
