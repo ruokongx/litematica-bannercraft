@@ -35,6 +35,7 @@ import java.util.List;
  */
 @Mixin(value = fi.dy.masa.litematica.materials.MaterialCache.class, remap = false)
 public abstract class MaterialCacheMixin {
+    private static net.minecraft.core.BlockPos lastLoggedOneArgPos;
     @Inject(method = "getRequiredBuildItemForState(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/item/ItemStack;",
             at = @At("HEAD"), cancellable = true, remap = false)
     private void bannercraft$requiredItemWithBannerPatterns(BlockState state, Level level, BlockPos pos,
@@ -72,6 +73,43 @@ public abstract class MaterialCacheMixin {
         }
     }
 
+    @Inject(method = "getRequiredBuildItemForState(Lnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/world/item/ItemStack;",
+            at = @At("HEAD"), cancellable = true, remap = false)
+    private void bannercraft$requiredItemOneArg(BlockState state, CallbackInfoReturnable<ItemStack> cir) {
+        if (!dev.ruokong.bannercraft.config.BannercraftConfig.enabled()) {
+            return;
+        }
+        if (levelUnavailable(state)) {
+            return;
+        }
+        net.minecraft.core.BlockPos pos = dev.ruokong.bannercraft.runtime.EasyPlaceTargetTracker.get();
+        if (pos == null) {
+            return;
+        }
+        BannerDesign design = BannercraftState.get().requiredDesignAt(pos);
+        if (design == null || design.layers().isEmpty()) {
+            return;
+        }
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+        if (mc.level == null) {
+            return;
+        }
+        ItemStack stack = buildStackFromDesign(design, mc.level);
+        if (stack != null) {
+            if (dev.ruokong.bannercraft.config.BannercraftConfig.debug()
+                    && !pos.equals(lastLoggedOneArgPos)) {
+                lastLoggedOneArgPos = pos;
+                dev.ruokong.bannercraft.LitematicaBannerCraft.LOGGER.info(
+                        "[织补][easyplace] 1-arg MaterialCache 命中 pos={} 设计={}",
+                        pos.toShortString(), design.describe());
+            }
+            cir.setReturnValue(stack);
+        }
+    }
+
+    private static boolean levelUnavailable(BlockState state) {
+        return !(state.getBlock() instanceof AbstractBannerBlock);
+    }
     private static ItemStack buildStackFromDesign(BannerDesign design, Level level) {
         try {
             ItemStack stack = new ItemStack(dev.ruokong.bannercraft.compat.ItemColorCompat.banner(design.baseColor()));

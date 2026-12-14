@@ -72,6 +72,7 @@ public final class BannercraftState implements IClientTickHandler {
         dev.ruokong.bannercraft.craft.BannercraftCraftEngine.get().tick(mc);
         dev.ruokong.bannercraft.craft.BannercraftCraftEngine.get().tickScreenGuard(mc);
 
+        dev.ruokong.bannercraft.runtime.EasyPlaceTargetTracker.tick(mc);
         long intervalMillis = Math.max(1, BannercraftConfig.SCAN_INTERVAL.getIntegerValue()) * 1000L;
         long now = System.currentTimeMillis();
         if (dirty || now - lastScanMillis >= intervalMillis) {
