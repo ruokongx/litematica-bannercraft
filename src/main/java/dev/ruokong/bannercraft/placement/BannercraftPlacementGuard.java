@@ -199,6 +199,50 @@ public final class BannercraftPlacementGuard {
         if (required.equals(BannerDesign.ofItem(player.getMainHandItem()))) {
             return AssistResult.READY;
         }
+        Inventory inventory = player.getInventory();
+        // 打印机按“物品类型”选旗（同色任意图案），会优先选到快捷栏里的空白/错误图案旗。
+        // 这里把正确设计挪到“打印机下一次会选中的那个快捷栏槽”，
+        // 避免我们换好手之后它又立刻切回错误图案。
+        if (!hotbarOnly) {
+            int printerPick = findFirstBannerSlot(inventory, required);
+            if (printerPick >= 0 && printerPick < 9
+                    && !required.equals(BannerDesign.ofItem(inventory.getItem(printerPick)))) {
+                int source = findExactDesignSlot(inventory, required);
+                if (source >= 0 && source != printerPick) {
+                    long nowSwap = System.currentTimeMillis();
+                    if (nowSwap - LAST_INVENTORY_SWAP.get() < INVENTORY_SWAP_COOLDOWN_MS) {
+                        return AssistResult.SWAP_PENDING;
+                    }
+                    InventoryMenu menu = player.inventoryMenu;
+                    if (source >= 9) {
+                        int sourceMenu = findMenuSlot(menu, inventory, source);
+                        if (sourceMenu >= 0) {
+                            dev.ruokong.bannercraft.compat.ContainerClickCompat.click(mc, menu, sourceMenu,
+                                    printerPick, dev.ruokong.bannercraft.compat.ContainerClickCompat.Kind.SWAP);
+                            selectHotbar(mc, inventory, printerPick);
+                            LAST_INVENTORY_SWAP.set(nowSwap);
+                            logAssist("inventory-target", source, required);
+                            return AssistResult.SWAP_PENDING;
+                        }
+                    } else {
+                        int sourceMenu = findMenuSlot(menu, inventory, source);
+                        int targetMenu = findMenuSlot(menu, inventory, printerPick);
+                        if (sourceMenu >= 0 && targetMenu >= 0) {
+                            dev.ruokong.bannercraft.compat.ContainerClickCompat.click(mc, menu, sourceMenu,
+                                    0, dev.ruokong.bannercraft.compat.ContainerClickCompat.Kind.PICKUP);
+                            dev.ruokong.bannercraft.compat.ContainerClickCompat.click(mc, menu, targetMenu,
+                                    0, dev.ruokong.bannercraft.compat.ContainerClickCompat.Kind.PICKUP);
+                            dev.ruokong.bannercraft.compat.ContainerClickCompat.click(mc, menu, sourceMenu,
+                                    0, dev.ruokong.bannercraft.compat.ContainerClickCompat.Kind.PICKUP);
+                            selectHotbar(mc, inventory, printerPick);
+                            LAST_INVENTORY_SWAP.set(nowSwap);
+                            logAssist("hotbar-target", source, required);
+                            return AssistResult.SWAP_PENDING;
+                        }
+                    }
+                }
+            }
+        }
         // 快捷栏里已有正确旗：切换选中槽是立即生效的（客户端 + carried-item 包同步）
         if (trySelectHotbarBanner(required)) {
             return AssistResult.READY;
@@ -211,7 +255,6 @@ public final class BannercraftPlacementGuard {
             // 上一次换手还在路上/刚换过，先静默拦下一次，避免物品栏反复切换
             return AssistResult.SWAP_PENDING;
         }
-        Inventory inventory = player.getInventory();
         int source = -1;
         for (int i = 0; i < inventory.getContainerSize(); i++) {
             ItemStack stack = inventory.getItem(i);
@@ -283,6 +326,53 @@ public final class BannercraftPlacementGuard {
      * 只在快捷栏里找设计正确的旗帜并切过去（不动背包），
      * 用于 Easy Place：避免和它的取物/还原逻辑抢槽位导致物品被搅乱。
      */
+    /** 打印机按物品类型（同色任意图案）寻找旗帜时的第一个槽位，0-8 为快捷栏。 */
+    private static int findFirstBannerSlot(Inventory inventory, BannerDesign required) {
+        net.minecraft.world.item.Item baseItem =
+                dev.ruokong.bannercraft.compat.ItemColorCompat.banner(required.baseColor());
+        int size = Math.min(36, inventory.getContainerSize());
+        for (int i = 0; i < size; i++) {
+            ItemStack stack = inventory.getItem(i);
+            if (!stack.isEmpty() && stack.getItem() == baseItem) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /** 背包/快捷栏里设计完全正确的旗帜槽位。 */
+    private static int findExactDesignSlot(Inventory inventory, BannerDesign required) {
+        int size = Math.min(36, inventory.getContainerSize());
+        for (int i = 0; i < size; i++) {
+            ItemStack stack = inventory.getItem(i);
+            if (!stack.isEmpty() && stack.getItem() instanceof BannerItem
+                    && required.equals(BannerDesign.ofItem(stack))) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private static int findMenuSlot(InventoryMenu menu, Inventory inventory, int inventoryIndex) {
+        for (int i = 0; i < menu.slots.size(); i++) {
+            Slot slot = menu.slots.get(i);
+            if (slot.container == inventory && slot.index == inventoryIndex) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private static void selectHotbar(Minecraft mc, Inventory inventory, int slot) {
+        if (slot < 0 || slot > 8) {
+            return;
+        }
+        dev.ruokong.bannercraft.compat.InventorySelectionCompat.setSelected(inventory, slot);
+        if (mc.getConnection() != null) {
+            mc.getConnection().send(new ServerboundSetCarriedItemPacket(slot));
+        }
+    }
+
     public static boolean trySelectHotbarBanner(BannerDesign required) {
         if (required == null) {
             return false;
