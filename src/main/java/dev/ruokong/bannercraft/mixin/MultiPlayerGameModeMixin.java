@@ -31,19 +31,43 @@ public abstract class MultiPlayerGameModeMixin {
     @Inject(method = "useItemOn", at = @At("HEAD"), cancellable = true, remap = false)
     private void bannercraft$guardBannerPlacement(LocalPlayer player, InteractionHand hand,
                                                   BlockHitResult hit, CallbackInfoReturnable<InteractionResult> cir) {
-        if (!BannercraftConfig.INTERCEPT_ENABLED.getBooleanValue() || player == null || hit == null) {
+        if (!BannercraftConfig.enabled()
+                || !BannercraftConfig.INTERCEPT_ENABLED.getBooleanValue()
+                || player == null || hit == null) {
             return;
         }
         ItemStack held = player.getItemInHand(hand);
         if (BannercraftConfig.debug()) {
             BannercraftPlacementGuard.logUseItemOnEntryOnce(held);
         }
-        if (held.isEmpty() || !(held.getItem() instanceof BannerItem)) {
-            return;
-        }
         BlockPos target = BannercraftPlacementGuard.resolvePlacementPos(player.level(), hit);
         BannerDesign required = BannercraftPlacementGuard.requiredDesignAt(target);
         boolean automated = BannercraftPlacementGuard.isAutomatedPlacement();
+        boolean heldBanner = !held.isEmpty() && held.getItem() instanceof BannerItem;
+        if (!heldBanner) {
+            if (!automated || required == null) {
+                return;
+            }
+            // 打印机在生存模式下无法把背包物品“pick”到快捷栏，手可能是空的/非旗帜；
+            // 这里主动补旗：能换到正确快捷栏槽就放行这次，否则先拦下等待换手完成。
+            BannercraftPlacementGuard.Decision assistDecision =
+                    BannercraftPlacementGuard.decidePlacement(required, true);
+            if (assistDecision == BannercraftPlacementGuard.Decision.ALLOW) {
+                BannercraftPlacementGuard.skipNextUsePacketGuard();
+                return;
+            }
+            if (assistDecision == BannercraftPlacementGuard.Decision.CANCEL_PENDING) {
+                cir.setReturnValue(InteractionResult.FAIL);
+                return;
+            }
+            boolean firstBlock = BannercraftPlacementGuard.markBlocked(target);
+            if (firstBlock && BannercraftConfig.debug()) {
+                LitematicaBannerCraft.LOGGER.info("[织补][intercept] 手未持旗，拦下并尝试补旗 target={} 需要={}",
+                        target.toShortString(), required.describe());
+            }
+            cir.setReturnValue(InteractionResult.FAIL);
+            return;
+        }
         if (BannercraftConfig.debug() && BannercraftPlacementGuard.markDebugAttempt(target)) {
             LitematicaBannerCraft.LOGGER.info("[织补][debug] 旗放置尝试 target={} 需要={} 手持={} 自动={}",
                     target.toShortString(),

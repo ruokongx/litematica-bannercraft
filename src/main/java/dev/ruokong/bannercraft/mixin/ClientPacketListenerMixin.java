@@ -26,6 +26,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class ClientPacketListenerMixin {
     @Inject(method = "send", at = @At("HEAD"), cancellable = true, remap = false)
     private void bannercraft$guardBannerPacket(Packet<?> packet, CallbackInfo ci) {
+        if (!BannercraftConfig.enabled()) {
+            return;
+        }
         if (!(packet instanceof ServerboundUseItemOnPacket placePacket)) {
             return;
         }
@@ -45,30 +48,46 @@ public abstract class ClientPacketListenerMixin {
         }
         ItemStack held = mc.player.getItemInHand(
                 dev.ruokong.bannercraft.runtime.PacketAccess.hand(placePacket));
-        if (held.isEmpty() || !(held.getItem() instanceof BannerItem)) {
-            return;
-        }
         var hitResult = dev.ruokong.bannercraft.runtime.PacketAccess.hitResult(placePacket);
         if (hitResult == null) {
             return;
         }
         BlockPos target = BannercraftPlacementGuard.resolvePlacementPos(mc.level, hitResult);
+        BannerDesign required = BannercraftPlacementGuard.requiredDesignAt(target);
+        boolean automated = BannercraftPlacementGuard.isAutomatedPlacement();
+        boolean heldBanner = !held.isEmpty() && held.getItem() instanceof BannerItem;
+        if (!heldBanner) {
+            if (!automated || required == null) {
+                return;
+            }
+            // 打印机在生存模式下无法把背包物品 pick 到快捷栏，手为空/非旗帜时也主动补旗
+            BannercraftPlacementGuard.Decision assistDecision =
+                    BannercraftPlacementGuard.decidePlacement(required, true);
+            if (assistDecision == BannercraftPlacementGuard.Decision.ALLOW) {
+                return;
+            }
+            if (assistDecision == BannercraftPlacementGuard.Decision.CANCEL_PENDING) {
+                ci.cancel();
+                return;
+            }
+            BannercraftPlacementGuard.markBlocked(target);
+            ci.cancel();
+            return;
+        }
         if (!BannercraftPlacementGuard.shouldCancel(target, held)) {
             return;
         }
-        BannerDesign required = BannercraftPlacementGuard.requiredDesignAt(target);
 
         if (BannercraftConfig.debug() && BannercraftPlacementGuard.markDebugAttempt(target)) {
             LitematicaBannerCraft.LOGGER.info("[织补][debug] 旗放置包 target={} 需要={} 手持={} 自动={}",
                     target.toShortString(),
                     required == null ? "null" : required.describe(),
-                    BannerDesign.ofItem(held).describe(),
-                    BannercraftPlacementGuard.isAutomatedPlacement());
+                    BannerDesign.ofItem(held).describe(), automated);
         }
 
         // 通用策略：换手成功（或放行）则放行这个包；刚发出换手则静默拦下这一次
         BannercraftPlacementGuard.Decision decision = BannercraftPlacementGuard.decidePlacement(required,
-                BannercraftPlacementGuard.isAutomatedPlacement());
+                automated);
         if (decision == BannercraftPlacementGuard.Decision.ALLOW) {
             return;
         }

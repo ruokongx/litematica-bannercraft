@@ -104,6 +104,9 @@ public class LitematicaBannerCraft implements ClientModInitializer {
     private static void registerHotkeyActions() {
         try {
             BannercraftConfig.OPEN_CONFIG.getKeybind().setCallback((action, keybind) -> {
+                if (!BannercraftConfig.enabled()) {
+                    return true;
+                }
                 GuiBase.openGui(new BannercraftConfigScreen(null));
                 return true;
             });
@@ -114,8 +117,6 @@ public class LitematicaBannerCraft implements ClientModInitializer {
         try {
             BannercraftConfig.RESCAN.getKeybind().setCallback((action, keybind) -> {
                 if (!BannercraftConfig.enabled()) {
-                    InfoUtils.printActionbarMessage(
-                            StringUtils.translate("litematica_bannercraft.message.disabled_hint"));
                     return true;
                 }
                 BannercraftState.get().requestScan();
@@ -129,8 +130,6 @@ public class LitematicaBannerCraft implements ClientModInitializer {
         try {
             BannercraftConfig.TOGGLE_HUD.getKeybind().setCallback((action, keybind) -> {
                 if (!BannercraftConfig.enabled()) {
-                    InfoUtils.printActionbarMessage(
-                            StringUtils.translate("litematica_bannercraft.message.disabled_hint"));
                     return true;
                 }
                 boolean enabled = !BannercraftConfig.HUD_ENABLED.getBooleanValue();
@@ -165,8 +164,6 @@ public class LitematicaBannerCraft implements ClientModInitializer {
         try {
             BannercraftConfig.START_CRAFT.getKeybind().setCallback((action, keybind) -> {
                 if (!BannercraftConfig.enabled()) {
-                    InfoUtils.printActionbarMessage(
-                            StringUtils.translate("litematica_bannercraft.message.disabled_hint"));
                     return true;
                 }
                 dev.ruokong.bannercraft.craft.BannercraftCraftEngine.get()
