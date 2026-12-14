@@ -30,7 +30,7 @@ public final class BannercraftConfig {
             "总开关：关闭后不扫描、不合成、不拦截、不追加材料；右侧按钮可绑定开关快捷键。").apply(I18N_PREFIX);
     public static final ConfigInteger SCAN_INTERVAL = new ConfigInteger("scanInterval", 5, 1, 60,
             "重新扫描投影的间隔（秒）。放置/移动投影会自动触发重扫。").apply(I18N_PREFIX);
-    public static final ConfigBoolean DEBUG = new ConfigBoolean("debugLog", true,
+    public static final ConfigBoolean DEBUG = new ConfigBoolean("debugLog", false,
             "在日志里输出每次扫描/核验的调试信息（排查投影读取问题用）。").apply(I18N_PREFIX);
 
     // ---- HUD ----
@@ -54,7 +54,7 @@ public final class BannercraftConfig {
             "在投影 info HUD 的行数上限里预留几行给其它模组/安全余量，避免最后几行被截断。").apply(I18N_PREFIX);
 
     // ---- 合成（M3 无头织布机引擎） ----
-    public static final ConfigInteger CRAFT_CLICK_INTERVAL = new ConfigInteger("craftClickInterval", 2, 1, 40,
+    public static final ConfigInteger CRAFT_CLICK_INTERVAL = new ConfigInteger("craftClickInterval", 6, 1, 40,
             "合成时相邻两次槽位点击的间隔（tick）。默认保守，避免发包过快。").apply(I18N_PREFIX);
     public static final ConfigInteger CRAFT_BATCH_LIMIT = new ConfigInteger("craftBatchLimit", 16, 1, 256,
             "一次启动最多合成多少面旗。").apply(I18N_PREFIX);
@@ -101,7 +101,7 @@ public final class BannercraftConfig {
     public static final ConfigHotkey OPEN_CONFIG = new ConfigHotkey("openConfigGui", "B",
             "打开 Litematica BannerCraft 配置界面。").apply(I18N_PREFIX);
     // 重扫 / HUD 开关默认不绑定，避免与常见模组热键冲突（需要的人可在设置里自己绑）
-    public static final ConfigHotkey RESCAN = new ConfigHotkey("rescanSchematic", "R",
+    public static final ConfigHotkey RESCAN = new ConfigHotkey("rescanSchematic", "",
             "立即重扫投影并刷新缺旗清单（默认不绑定）。").apply(I18N_PREFIX);
     public static final ConfigHotkey START_CRAFT = new ConfigHotkey("startCrafting", "G",
             "按当前缺旗清单开始后台合成（需要附近有织布机）。运行中再按一次 = 停止合成。").apply(I18N_PREFIX);
