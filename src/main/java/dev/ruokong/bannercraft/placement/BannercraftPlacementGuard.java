@@ -205,7 +205,7 @@ public final class BannercraftPlacementGuard {
         // 避免我们换好手之后它又立刻切回错误图案。
         if (!hotbarOnly) {
             int printerPick = findFirstBannerSlot(inventory, required);
-            if (printerPick >= 0 && printerPick < 9
+            if (printerPick >= 0
                     && !required.equals(BannerDesign.ofItem(inventory.getItem(printerPick)))) {
                 int source = findExactDesignSlot(inventory, required);
                 if (source >= 0 && source != printerPick) {
@@ -214,31 +214,26 @@ public final class BannercraftPlacementGuard {
                         return AssistResult.SWAP_PENDING;
                     }
                     InventoryMenu menu = player.inventoryMenu;
-                    if (source >= 9) {
-                        int sourceMenu = findMenuSlot(menu, inventory, source);
-                        if (sourceMenu >= 0) {
-                            dev.ruokong.bannercraft.compat.ContainerClickCompat.click(mc, menu, sourceMenu,
-                                    printerPick, dev.ruokong.bannercraft.compat.ContainerClickCompat.Kind.SWAP);
+                    int sourceMenu = findMenuSlot(menu, inventory, source);
+                    int targetMenu = findMenuSlot(menu, inventory, printerPick);
+                    if (sourceMenu >= 0 && targetMenu >= 0 && !menu.getCarried().isEmpty()) {
+                        return AssistResult.NOT_FOUND;
+                    }
+                    if (sourceMenu >= 0 && targetMenu >= 0) {
+                        // 用三次 PICKUP 交换源槽和目标槽：目标槽是打印机按物品类型会优先选的槽。
+                        // 目标在快捷栏时顺手选中它，目标在主背包时交给打印机自己 pick。
+                        dev.ruokong.bannercraft.compat.ContainerClickCompat.click(mc, menu, sourceMenu,
+                                0, dev.ruokong.bannercraft.compat.ContainerClickCompat.Kind.PICKUP);
+                        dev.ruokong.bannercraft.compat.ContainerClickCompat.click(mc, menu, targetMenu,
+                                0, dev.ruokong.bannercraft.compat.ContainerClickCompat.Kind.PICKUP);
+                        dev.ruokong.bannercraft.compat.ContainerClickCompat.click(mc, menu, sourceMenu,
+                                0, dev.ruokong.bannercraft.compat.ContainerClickCompat.Kind.PICKUP);
+                        if (printerPick < 9) {
                             selectHotbar(mc, inventory, printerPick);
-                            LAST_INVENTORY_SWAP.set(nowSwap);
-                            logAssist("inventory-target", source, required);
-                            return AssistResult.SWAP_PENDING;
                         }
-                    } else {
-                        int sourceMenu = findMenuSlot(menu, inventory, source);
-                        int targetMenu = findMenuSlot(menu, inventory, printerPick);
-                        if (sourceMenu >= 0 && targetMenu >= 0) {
-                            dev.ruokong.bannercraft.compat.ContainerClickCompat.click(mc, menu, sourceMenu,
-                                    0, dev.ruokong.bannercraft.compat.ContainerClickCompat.Kind.PICKUP);
-                            dev.ruokong.bannercraft.compat.ContainerClickCompat.click(mc, menu, targetMenu,
-                                    0, dev.ruokong.bannercraft.compat.ContainerClickCompat.Kind.PICKUP);
-                            dev.ruokong.bannercraft.compat.ContainerClickCompat.click(mc, menu, sourceMenu,
-                                    0, dev.ruokong.bannercraft.compat.ContainerClickCompat.Kind.PICKUP);
-                            selectHotbar(mc, inventory, printerPick);
-                            LAST_INVENTORY_SWAP.set(nowSwap);
-                            logAssist("hotbar-target", source, required);
-                            return AssistResult.SWAP_PENDING;
-                        }
+                        LAST_INVENTORY_SWAP.set(nowSwap);
+                        logAssist(printerPick < 9 ? "hotbar-target" : "inventory-target", source, required);
+                        return AssistResult.SWAP_PENDING;
                     }
                 }
             }
