@@ -32,9 +32,9 @@ public final class BannercraftMaterialList {
     private BannercraftMaterialList() {
     }
 
-    /** 需要追加的材料行（没有需求时返回空列表）。 */
+    /** 需要追加的材料行（没有需求时返回空列表；总关闭时同样为空并会移除旧行）。 */
     public static List<MaterialListEntry> extraEntries() {
-        if (!BannercraftConfig.ADD_MATERIALS_TO_LIST.getBooleanValue()) {
+        if (!BannercraftConfig.enabled() || !BannercraftConfig.ADD_MATERIALS_TO_LIST.getBooleanValue()) {
             return List.of();
         }
         var diff = BannercraftState.get().diff();
@@ -63,7 +63,8 @@ public final class BannercraftMaterialList {
         if (current == null) {
             return ImmutableList.of();
         }
-        boolean enabled = BannercraftConfig.ADD_MATERIALS_TO_LIST.getBooleanValue();
+        boolean enabled = BannercraftConfig.enabled()
+                && BannercraftConfig.ADD_MATERIALS_TO_LIST.getBooleanValue();
         List<MaterialListEntry> extras = enabled ? extraEntries() : List.of();
         String signature = signatureOf(extras);
         Set<Item> items = itemsOf(extras);

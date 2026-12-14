@@ -39,6 +39,9 @@ public abstract class MaterialCacheMixin {
             at = @At("HEAD"), cancellable = true, remap = false)
     private void bannercraft$requiredItemWithBannerPatterns(BlockState state, Level level, BlockPos pos,
                                                             CallbackInfoReturnable<ItemStack> cir) {
+        if (!dev.ruokong.bannercraft.config.BannercraftConfig.enabled()) {
+            return;
+        }
         if (level == null || pos == null || !(state.getBlock() instanceof AbstractBannerBlock)) {
             return;
         }
