@@ -52,15 +52,66 @@ public final class BannercraftHotbarPreloader {
         }
         tickCounter = 0;
 
+        Inventory inventory = mc.player.getInventory();
+        // 二改(zhaixianyu) 的 switchToItems 取“最后一个同物品槽”，
+        // 固定往快捷栏预置反而会被它绕过/互相覆盖；交给拦截时的按目标预置处理。
+        if (dev.ruokong.bannercraft.runtime.PrinterCompat.prefersLastMatchingItem()) {
+            return;
+        }
         List<Integer> targets = parseSlots(BannercraftConfig.PRELOAD_HOTBAR_SLOTS.getStringValue());
         if (targets.isEmpty()) {
             return;
         }
-        Inventory inventory = mc.player.getInventory();
         int selected = dev.ruokong.bannercraft.compat.InventorySelectionCompat.getSelected(inventory);
         if (!moveOneBanner(mc, inventory, targets, selected)) {
             lastLoggedTarget = -1;
         }
+    }
+
+    /** 二改打印机取最后一个同物品槽：把正确设计交换到该槽，确保它下一次选中正确图案。 */
+    private static boolean moveLastMatchBanner(Minecraft mc, Inventory inventory) {
+        List<BannerDesign> required = requiredDesigns();
+        if (required.isEmpty()) {
+            return false;
+        }
+        int size = inventory.getContainerSize();
+        for (BannerDesign design : required) {
+            net.minecraft.world.item.Item baseItem =
+                    dev.ruokong.bannercraft.compat.ItemColorCompat.banner(design.baseColor());
+            int target = -1;
+            for (int i = 0; i < size; i++) {
+                ItemStack stack = inventory.getItem(i);
+                if (!stack.isEmpty() && stack.getItem() == baseItem) {
+                    target = i;
+                }
+            }
+            if (target < 0 || design.equals(BannerDesign.ofItem(inventory.getItem(target)))) {
+                continue;
+            }
+            int source = findExactDesignSlot(inventory, design);
+            if (source < 0 || source == target) {
+                continue;
+            }
+            InventoryMenu menu = mc.player.inventoryMenu;
+            int sourceMenu = findMenuSlot(menu, inventory, source);
+            int targetMenu = findMenuSlot(menu, inventory, target);
+            if (sourceMenu < 0 || targetMenu < 0 || !menu.getCarried().isEmpty()) {
+                continue;
+            }
+            dev.ruokong.bannercraft.compat.ContainerClickCompat.click(mc, menu, sourceMenu,
+                    0, dev.ruokong.bannercraft.compat.ContainerClickCompat.Kind.PICKUP);
+            dev.ruokong.bannercraft.compat.ContainerClickCompat.click(mc, menu, targetMenu,
+                    0, dev.ruokong.bannercraft.compat.ContainerClickCompat.Kind.PICKUP);
+            dev.ruokong.bannercraft.compat.ContainerClickCompat.click(mc, menu, sourceMenu,
+                    0, dev.ruokong.bannercraft.compat.ContainerClickCompat.Kind.PICKUP);
+            if (BannercraftConfig.debug()) {
+                LitematicaBannerCraft.LOGGER.info(
+                        "[织补][preload] 二改最后匹配槽预置 slot={} <- slot={} 设计={}",
+                        target + 1, source + 1, design.describe());
+            }
+            return true;
+        }
+        return false;
     }
 
     private static boolean moveOneBanner(Minecraft mc, Inventory inventory,
@@ -140,6 +191,18 @@ public final class BannercraftHotbarPreloader {
             return true;
         }
         return false;
+    }
+
+    private static int findExactDesignSlot(Inventory inventory, BannerDesign required) {
+        int size = inventory.getContainerSize();
+        for (int i = 0; i < size; i++) {
+            ItemStack stack = inventory.getItem(i);
+            if (!stack.isEmpty() && stack.getItem() instanceof BannerItem
+                    && required.equals(BannerDesign.ofItem(stack))) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     private static List<BannerDesign> requiredDesigns() {

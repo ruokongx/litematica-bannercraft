@@ -329,7 +329,7 @@ public final class BannercraftPlacementGuard {
         net.minecraft.world.item.Item baseItem =
                 dev.ruokong.bannercraft.compat.ItemColorCompat.banner(required.baseColor());
         boolean last = dev.ruokong.bannercraft.runtime.PrinterCompat.prefersLastMatchingItem();
-        int size = Math.min(36, inventory.getContainerSize());
+        int size = inventory.getContainerSize();
         int found = -1;
         for (int i = 0; i < size; i++) {
             ItemStack stack = inventory.getItem(i);
@@ -345,7 +345,7 @@ public final class BannercraftPlacementGuard {
 
     /** 背包/快捷栏里设计完全正确的旗帜槽位。 */
     private static int findExactDesignSlot(Inventory inventory, BannerDesign required) {
-        int size = Math.min(36, inventory.getContainerSize());
+        int size = inventory.getContainerSize();
         for (int i = 0; i < size; i++) {
             ItemStack stack = inventory.getItem(i);
             if (!stack.isEmpty() && stack.getItem() instanceof BannerItem
