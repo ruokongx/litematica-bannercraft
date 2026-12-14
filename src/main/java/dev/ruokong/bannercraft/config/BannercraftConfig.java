@@ -94,8 +94,8 @@ public final class BannercraftConfig {
     public static final ConfigHotkey START_CRAFT = new ConfigHotkey("startCrafting", "G",
             "按当前缺旗清单开始后台合成（需要附近有织布机）。运行中再按一次 = 停止合成。").apply(I18N_PREFIX);
 
-    public static final ConfigHotkey TOGGLE_MOD = new ConfigHotkey("toggleMod", "K",
-            "总开关快捷键：启用/关闭织补（关闭后不扫描、不合成、不拦截）。").apply(I18N_PREFIX);
+    public static final ConfigHotkey TOGGLE_MOD = new ConfigHotkey("toggleMod", "",
+            "总开关快捷键：启用/关闭织补（默认不绑定，自行分配；关闭后不扫描、不合成、不拦截、不追加材料）。").apply(I18N_PREFIX);
 
     /** 设置界面分页：通用。 */
     public static final List<IConfigBase> GENERAL_OPTIONS = List.of(
