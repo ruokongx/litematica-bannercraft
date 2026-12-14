@@ -128,21 +128,6 @@ public class LitematicaBannerCraft implements ClientModInitializer {
         }
 
         try {
-            BannercraftConfig.TOGGLE_HUD.getKeybind().setCallback((action, keybind) -> {
-                if (!BannercraftConfig.enabled()) {
-                    return true;
-                }
-                boolean enabled = !BannercraftConfig.HUD_ENABLED.getBooleanValue();
-                BannercraftConfig.HUD_ENABLED.setBooleanValue(enabled);
-                InfoUtils.printActionbarMessage(StringUtils.translate(
-                        enabled ? "litematica_bannercraft.message.hud_on" : "litematica_bannercraft.message.hud_off"));
-                return true;
-            });
-        } catch (Throwable t) {
-            LOGGER.error("[织补] HUD 开关热键注册失败", t);
-        }
-
-        try {
             BannercraftConfig.ENABLED.getKeybind().setCallback((action, keybind) -> {
                 BannercraftConfig.ENABLED.toggleBooleanValue();
                 boolean nowEnabled = BannercraftConfig.enabled();

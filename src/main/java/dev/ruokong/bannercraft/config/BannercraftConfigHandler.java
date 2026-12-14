@@ -25,6 +25,7 @@ public final class BannercraftConfigHandler implements IConfigHandler {
     /** 旧版本遗留、已经删掉的配置项，读取时顺手清理掉。 */
     private static final String[] OBSOLETE_OPTION_KEYS = {
             "toggleMod",
+            "toggleHud",
             "hudShowPlaced", "hudShowDesignCount", "hudUseIconList", "hudBackground"
     };
 
