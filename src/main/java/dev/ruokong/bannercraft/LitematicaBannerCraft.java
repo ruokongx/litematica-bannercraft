@@ -126,6 +126,23 @@ public class LitematicaBannerCraft implements ClientModInitializer {
         }
 
         try {
+            BannercraftConfig.HUD_ENABLED.getKeybind().setCallback((action, keybind) -> {
+                // 总开关关闭时，除总开关和 B 设置键外全部静默；HUD 热键也不能再绕过。
+                if (!BannercraftConfig.enabled()) {
+                    return true;
+                }
+                BannercraftConfig.HUD_ENABLED.toggleBooleanValue();
+                boolean on = BannercraftConfig.hudEnabled();
+                InfoUtils.printActionbarMessage(StringUtils.translate(
+                        on ? "litematica_bannercraft.message.hud_on"
+                           : "litematica_bannercraft.message.hud_off"));
+                return true;
+            });
+        } catch (Throwable t) {
+            LOGGER.error("[织补] HUD 布尔热键注册失败", t);
+        }
+
+        try {
             BannercraftConfig.ENABLED.getKeybind().setCallback((action, keybind) -> {
                 BannercraftConfig.ENABLED.toggleBooleanValue();
                 boolean nowEnabled = BannercraftConfig.enabled();
