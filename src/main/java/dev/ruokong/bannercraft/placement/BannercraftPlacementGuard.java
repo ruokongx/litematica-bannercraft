@@ -153,9 +153,11 @@ public final class BannercraftPlacementGuard {
             return Decision.ALLOW;
         }
         if (isEasyPlaceHandling()) {
-            boolean assisted = BannercraftConfig.ASSIST_BANNER_SWITCH.getBooleanValue()
-                    && trySelectHotbarBanner(required);
-            return assisted ? Decision.ALLOW : Decision.CANCEL_FAIL;
+            if (!BannercraftConfig.ASSIST_BANNER_SWITCH.getBooleanValue()) {
+                return Decision.CANCEL_FAIL;
+            }
+            // Easy Place 的手持选择本身只按物品/不总是可靠；这里允许从主背包换一次正确图案。
+            return toDecision(assistEasyPlace(required));
         }
         if (!automated) {
             if (!BannercraftConfig.ASSIST_BANNER_SWITCH.getBooleanValue()) {
@@ -284,6 +286,53 @@ public final class BannercraftPlacementGuard {
         dev.ruokong.bannercraft.compat.ContainerClickCompat.click(mc, menu, menuSlot, selected, dev.ruokong.bannercraft.compat.ContainerClickCompat.Kind.SWAP);
         LAST_INVENTORY_SWAP.set(now);
         logAssist("inventory", source, required);
+        return AssistResult.SWAP_PENDING;
+    }
+
+    /** Easy Place 专用换手：优先快捷栏，其次从主背包 SWAP；不参与打印机“最后匹配槽”逻辑。 */
+    public static AssistResult assistEasyPlace(BannerDesign required) {
+        if (required == null) {
+            return AssistResult.NOT_FOUND;
+        }
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        if (player == null || mc.getConnection() == null) {
+            return AssistResult.NOT_FOUND;
+        }
+        if (required.equals(BannerDesign.ofItem(player.getMainHandItem()))) {
+            return AssistResult.READY;
+        }
+        if (trySelectHotbarBanner(required)) {
+            return AssistResult.READY;
+        }
+        if (mc.gameMode == null) {
+            return AssistResult.NOT_FOUND;
+        }
+        Inventory inventory = player.getInventory();
+        int source = findExactDesignSlot(inventory, required);
+        if (source < 0) {
+            return AssistResult.NOT_FOUND;
+        }
+        long now = System.currentTimeMillis();
+        if (now - LAST_INVENTORY_SWAP.get() < INVENTORY_SWAP_COOLDOWN_MS) {
+            return AssistResult.SWAP_PENDING;
+        }
+        if (source < 9) {
+            dev.ruokong.bannercraft.compat.InventorySelectionCompat.setSelected(inventory, source);
+            mc.getConnection().send(new ServerboundSetCarriedItemPacket(source));
+            logAssist("easyplace-hotbar", source, required);
+            return AssistResult.READY;
+        }
+        int selected = dev.ruokong.bannercraft.compat.InventorySelectionCompat.getSelected(inventory);
+        InventoryMenu menu = player.inventoryMenu;
+        int menuSlot = findMenuSlot(menu, inventory, source);
+        if (menuSlot < 0) {
+            return AssistResult.NOT_FOUND;
+        }
+        dev.ruokong.bannercraft.compat.ContainerClickCompat.click(mc, menu, menuSlot, selected,
+                dev.ruokong.bannercraft.compat.ContainerClickCompat.Kind.SWAP);
+        LAST_INVENTORY_SWAP.set(now);
+        logAssist("easyplace-inventory", source, required);
         return AssistResult.SWAP_PENDING;
     }
 
