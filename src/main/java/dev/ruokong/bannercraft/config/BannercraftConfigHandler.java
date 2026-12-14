@@ -80,24 +80,13 @@ public final class BannercraftConfigHandler implements IConfigHandler {
         }
     }
 
-    /** 旧版本升级：把以前的 R/H 默认热键清空，避免与常见模组冲突（只迁移一次）。 */
+    /** 旧版本升级钩子（R/H 现在是正式默认热键，不再清空）。 */
     private void migrateLegacyDefaults() {
         if (loadedVersion >= CONFIG_VERSION) {
             return;
         }
         boolean changed = false;
-        try {
-            if ("R".equals(dev.ruokong.bannercraft.compat.ConfigHotkeyCompat.value(BannercraftConfig.RESCAN))) {
-                dev.ruokong.bannercraft.compat.ConfigHotkeyCompat.setValue(BannercraftConfig.RESCAN, "");
-                changed = true;
-            }
-            if ("H".equals(dev.ruokong.bannercraft.compat.ConfigHotkeyCompat.value(BannercraftConfig.TOGGLE_HUD))) {
-                dev.ruokong.bannercraft.compat.ConfigHotkeyCompat.setValue(BannercraftConfig.TOGGLE_HUD, "");
-                changed = true;
-            }
-        } catch (Throwable ignored) {
-            return;
-        }
+        // 旧版本曾把 R/H 默认热键清空；现在 R/H 是正式默认值，不再清空。
         loadedVersion = CONFIG_VERSION;
         if (changed) {
             save();

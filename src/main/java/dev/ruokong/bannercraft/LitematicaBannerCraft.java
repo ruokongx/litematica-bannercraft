@@ -113,6 +113,11 @@ public class LitematicaBannerCraft implements ClientModInitializer {
 
         try {
             BannercraftConfig.RESCAN.getKeybind().setCallback((action, keybind) -> {
+                if (!BannercraftConfig.enabled()) {
+                    InfoUtils.printActionbarMessage(
+                            StringUtils.translate("litematica_bannercraft.message.disabled_hint"));
+                    return true;
+                }
                 BannercraftState.get().requestScan();
                 InfoUtils.printActionbarMessage(StringUtils.translate("litematica_bannercraft.message.rescan_requested"));
                 return true;
@@ -123,6 +128,11 @@ public class LitematicaBannerCraft implements ClientModInitializer {
 
         try {
             BannercraftConfig.TOGGLE_HUD.getKeybind().setCallback((action, keybind) -> {
+                if (!BannercraftConfig.enabled()) {
+                    InfoUtils.printActionbarMessage(
+                            StringUtils.translate("litematica_bannercraft.message.disabled_hint"));
+                    return true;
+                }
                 boolean enabled = !BannercraftConfig.HUD_ENABLED.getBooleanValue();
                 BannercraftConfig.HUD_ENABLED.setBooleanValue(enabled);
                 InfoUtils.printActionbarMessage(StringUtils.translate(
@@ -134,7 +144,31 @@ public class LitematicaBannerCraft implements ClientModInitializer {
         }
 
         try {
+            BannercraftConfig.TOGGLE_MOD.getKeybind().setCallback((action, keybind) -> {
+                boolean nowEnabled = !BannercraftConfig.ENABLED.getBooleanValue();
+                BannercraftConfig.ENABLED.setBooleanValue(nowEnabled);
+                if (!nowEnabled) {
+                    dev.ruokong.bannercraft.craft.BannercraftCraftEngine.get().stop();
+                } else {
+                    BannercraftState.get().requestScan();
+                }
+                dev.ruokong.bannercraft.config.BannercraftConfigHandler.saveNow();
+                InfoUtils.printActionbarMessage(StringUtils.translate(
+                        nowEnabled ? "litematica_bannercraft.message.mod_on"
+                                   : "litematica_bannercraft.message.mod_off"));
+                return true;
+            });
+        } catch (Throwable t) {
+            LOGGER.error("[织补] 总开关热键注册失败", t);
+        }
+
+        try {
             BannercraftConfig.START_CRAFT.getKeybind().setCallback((action, keybind) -> {
+                if (!BannercraftConfig.enabled()) {
+                    InfoUtils.printActionbarMessage(
+                            StringUtils.translate("litematica_bannercraft.message.disabled_hint"));
+                    return true;
+                }
                 dev.ruokong.bannercraft.craft.BannercraftCraftEngine.get()
                         .toggle(BannercraftState.get().diff());
                 return true;

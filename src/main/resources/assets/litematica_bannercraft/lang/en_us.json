@@ -218,4 +218,10 @@
   "litematica_bannercraft.craft.resume_hint": " §7(press the key again to resume)",
   "litematica_bannercraft.craft.dropped": "§6[BannerCraft] §eInventory full - item dropped on the ground",
 
-  "litematica_bannercraft.intercept.blocked": "§6[BannerCraft] §cWrong banner blocked - this spot needs: %s"}
+  "litematica_bannercraft.intercept.blocked": "§6[BannerCraft] §cWrong banner blocked - this spot needs: %s",
+  "litematica_bannercraft.config.prettyName.toggleMod": "Master switch",
+  "litematica_bannercraft.config.name.toggleMod": "Master switch",
+  "litematica_bannercraft.config.comment.toggleMod": "Enable/disable BannerCraft (no scanning, crafting, or interception while disabled).",
+  "litematica_bannercraft.message.mod_on": "§6[BannerCraft] §aEnabled",
+  "litematica_bannercraft.message.mod_off": "§6[BannerCraft] §cDisabled",
+  "litematica_bannercraft.message.disabled_hint": "§6[BannerCraft] §cDisabled; press K to enable"}
