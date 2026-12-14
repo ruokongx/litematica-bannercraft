@@ -69,6 +69,10 @@ public final class PrinterCompat {
             }
             version = container.get().getMetadata().getVersion().getFriendlyString();
             fork = classify(version);
+            // HANA 的 multi-version wrapper 版本号可能是 devXXX，需要按 wrapper mod id 识别
+            if (fork == Fork.UNKNOWN && FabricLoader.getInstance().isModLoaded("litematica-printer-wrapper")) {
+                fork = Fork.HANA;
+            }
             String detectedId = fork.name();
             boolean changed = !lastForkId.isEmpty() && !lastForkId.equals(detectedId);
             boolean firstRun = lastForkId.isEmpty();
