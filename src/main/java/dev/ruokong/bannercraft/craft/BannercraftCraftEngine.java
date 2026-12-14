@@ -187,9 +187,14 @@ public final class BannercraftCraftEngine {
         Map<BannerDesign, Integer> need = new LinkedHashMap<>();
         int wanted = 0;
         int coveredByInventory = 0;
+        int skippedUnsupported = 0;
         for (DesignCount designCount : diff.missingDesigns()) {
             BannerDesign design = designCount.design();
             if (design.layers().isEmpty() || !design.isLoomCraftable()) {
+                continue;
+            }
+            if (BannerPatternIndex.firstUncraftablePattern(design) != null) {
+                skippedUnsupported += designCount.count();
                 continue;
             }
             int already = Math.min(owned.getOrDefault(design, 0), designCount.count());
@@ -207,7 +212,12 @@ public final class BannercraftCraftEngine {
             wanted += count;
         }
         if (need.isEmpty()) {
-            message(StringUtils.translate("litematica_bannercraft.craft.already_have"));
+            if (skippedUnsupported > 0) {
+                message(StringUtils.translate("litematica_bannercraft.craft.skipped_unsupported",
+                        skippedUnsupported));
+            } else {
+                message(StringUtils.translate("litematica_bannercraft.craft.already_have"));
+            }
             return;
         }
 
@@ -260,6 +270,9 @@ public final class BannercraftCraftEngine {
         missingRetries = 0;
         loomPos = null;
         stopRequested = false;
+        if (skippedUnsupported > 0) {
+            LitematicaBannerCraft.LOGGER.info("[织补][craft] 跳过 {} 面缺少图案物品、无法合成的旗", skippedUnsupported);
+        }
         if (craftable < wanted) {
             message(StringUtils.translate("litematica_bannercraft.craft.started_partial",
                     wanted, coveredByInventory, craftable));
@@ -290,7 +303,16 @@ public final class BannercraftCraftEngine {
         resume = null;
         jobs.clear();
         for (Job job : state.jobs) {
+            if (BannerPatternIndex.firstUncraftablePattern(job.design) != null) {
+                continue;
+            }
             jobs.addLast(new Job(job.design, job.remaining));
+        }
+        if (jobs.isEmpty()) {
+            message(StringUtils.translate("litematica_bannercraft.craft.skipped_unsupported",
+                    state.jobs.size()));
+            resume = null;
+            return true;
         }
         currentJob = null;
         layerIndex = 0;
@@ -619,8 +641,14 @@ public final class BannercraftCraftEngine {
     private void prepPattern(LocalPlayer player, LoomMenu menu, BannerLayer layer) {
         Item patternItem = BannerPatternIndex.itemFor(layer.patternId());
         if (patternItem == null) {
-            abortWithMessage(StringUtils.translate("litematica_bannercraft.craft.unsupported_pattern",
-                    dev.ruokong.bannercraft.core.BannerNames.pattern(layer.patternId())), true);
+            if (BannerPatternIndex.isUncraftablePattern(layer.patternId())) {
+                abortWithMessage(StringUtils.translate("litematica_bannercraft.craft.unsupported_pattern",
+                        dev.ruokong.bannercraft.core.BannerNames.pattern(layer.patternId())), true);
+                return;
+            }
+            // 内置图案不需要图案物品，直接进入图案选择步骤
+            step = Step.SELECT_PATTERN;
+            actionCooldown = 1;
             return;
         }
         ItemStack inPatternSlot = menu.getPatternSlot().getItem();
