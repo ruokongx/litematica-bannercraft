@@ -152,7 +152,7 @@ public final class BannercraftHotbarPreloader {
         for (SchematicBannerScanner.Requirement requirement :
                 BannercraftState.get().requirements()) {
             BannerDesign design = requirement.design();
-            if (design == null || design.layers().isEmpty() || !design.isLoomCraftable()) {
+            if (design == null || !design.isLoomCraftable()) {
                 continue;
             }
             counts.merge(design, 1, Integer::sum);

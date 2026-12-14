@@ -55,8 +55,10 @@ public abstract class MaterialCacheMixin {
                 BannerPatternLayers patterns = banner.getPatterns();
                 if (patterns != null && !patterns.layers().isEmpty()) {
                     stack.set(DataComponents.BANNER_PATTERNS, patterns);
+                    cir.setReturnValue(stack);
                 }
-                cir.setReturnValue(stack);
+                // 单底色旗帜没有图案组件：不要返回“空组件栈”覆盖原版逻辑，
+                // 交给 Litematica 自己处理，Easy Place 才能找到普通旗帜。
                 return;
             }
             // 投影世界方块实体不可用：用本模组的需求索引重建
