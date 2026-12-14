@@ -211,17 +211,7 @@ public final class BannerDiffCalculator {
         List<MaterialListEntry> entries = new ArrayList<>(order.size());
         for (Item item : order) {
             int total = totals.get(item);
-            ItemStack stack = new ItemStack(item);
-            // 1.21.1 的图案物品显示名统一是「Banner Pattern」，
-            // 给材料条目加具体图案名，Litematica 材料列表才看得出缺哪种图案。
-            if (BannerPatternIndex.patternForItem(item) != null) {
-                String patternName = names.get(item);
-                if (patternName != null && !patternName.isEmpty()) {
-                    stack.set(DataComponents.CUSTOM_NAME,
-                            net.minecraft.network.chat.Component.literal(patternName));
-                }
-            }
-            entries.add(new MaterialListEntry(stack, total, 0, 0, 0));
+            entries.add(new MaterialListEntry(new ItemStack(item), total, 0, 0, 0));
         }
 
         if (player != null) {
@@ -237,8 +227,17 @@ public final class BannerDiffCalculator {
             MaterialListEntry entry = entries.get(i);
             int total = entry.getCountTotal();
             int available = entry.getCountAvailable();
-            String name = names.getOrDefault(order.get(i), "?");
-            out.add(new MaterialLine(name, entry.getStack(), total, available, Math.max(0, total - available)));
+            Item item = order.get(i);
+            String name = names.getOrDefault(item, "?");
+            ItemStack displayStack = entry.getStack();
+            // 1.21.1 的图案物品显示名统一是「Banner Pattern」，
+            // 只给展示用 stack 加具体图案名，避免影响可用数量统计的组件比较。
+            if (BannerPatternIndex.patternForItem(item) != null && !"?".equals(name)) {
+                displayStack = displayStack.copy();
+                displayStack.set(DataComponents.CUSTOM_NAME,
+                        net.minecraft.network.chat.Component.literal(name));
+            }
+            out.add(new MaterialLine(name, displayStack, total, available, Math.max(0, total - available)));
         }
         return out;
     }
