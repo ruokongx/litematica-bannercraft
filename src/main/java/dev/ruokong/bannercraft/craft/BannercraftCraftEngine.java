@@ -617,6 +617,13 @@ public final class BannercraftCraftEngine {
         }
         Item patternItem = BannerPatternIndex.itemFor(layer.patternId());
         if (patternItem == null) {
+            // 这一层是内置图案（只需染料），必须先把上一层留在图案槽里的
+            // 图案物品取回背包；否则织布机的可选图案列表只剩那个物品对应的图案，
+            // 内置图案永远找不到，最后就会误报容器同步超时。
+            if (!menu.getPatternSlot().getItem().isEmpty()) {
+                clearSlot(menu, menu.getPatternSlot());
+                return;
+            }
             step = Step.SELECT_PATTERN;
             actionCooldown = 1;
             return;
