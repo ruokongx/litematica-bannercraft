@@ -34,8 +34,8 @@ public final class BannercraftConfig {
             "在日志里输出每次扫描/核验的调试信息（排查投影读取问题用）。").apply(I18N_PREFIX);
 
     // ---- HUD ----
-    public static final ConfigBoolean HUD_ENABLED = new ConfigBoolean("hudEnabled", true,
-            "在 Litematica 的 info HUD 上显示缺旗与材料信息。").apply(I18N_PREFIX);
+    public static final ConfigBooleanHotkeyed HUD_ENABLED = new ConfigBooleanHotkeyed("hudEnabled", true, "",
+            "在 Litematica 的 info HUD 上显示缺旗与材料信息；右侧按钮可绑定 HUD 开关快捷键。").apply(I18N_PREFIX);
     public static final ConfigInteger HUD_MAX_DESIGNS = new ConfigInteger("hudMaxDesigns", 5, 0, 20,
             "HUD 最多列出多少种缺旗设计（0 = 只显示汇总）。").apply(I18N_PREFIX);
     public static final ConfigBoolean HUD_SHOW_DESIGNS = new ConfigBoolean("hudShowDesigns", true,
@@ -103,8 +103,6 @@ public final class BannercraftConfig {
     // 重扫 / HUD 开关默认不绑定，避免与常见模组热键冲突（需要的人可在设置里自己绑）
     public static final ConfigHotkey RESCAN = new ConfigHotkey("rescanSchematic", "R",
             "立即重扫投影并刷新缺旗清单（默认不绑定）。").apply(I18N_PREFIX);
-    public static final ConfigHotkey TOGGLE_HUD = new ConfigHotkey("toggleHud", "H",
-            "开关缺旗 HUD（默认不绑定）。").apply(I18N_PREFIX);
     public static final ConfigHotkey START_CRAFT = new ConfigHotkey("startCrafting", "G",
             "按当前缺旗清单开始后台合成（需要附近有织布机）。运行中再按一次 = 停止合成。").apply(I18N_PREFIX);
 
@@ -186,13 +184,13 @@ public final class BannercraftConfig {
             PRELOAD_INTERVAL
     );
 
-    /** 热键注册列表；总开关是布尔热键，和投影模组一样显示在对应选项行内。 */
+    /** 热键注册列表；总开关/HUD 是布尔热键，和投影模组一样显示在对应选项行内。 */
     public static final List<IHotkey> HOTKEYS = List.of(
             ENABLED,
+            HUD_ENABLED,
             OPEN_CONFIG,
             START_CRAFT,
-            RESCAN,
-            TOGGLE_HUD
+            RESCAN
     );
 
     public static boolean enabled() {
