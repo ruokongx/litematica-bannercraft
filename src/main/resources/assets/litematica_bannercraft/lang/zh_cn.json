@@ -225,5 +225,6 @@
   "litematica_bannercraft.config.comment.preloadOnlyEmpty": "开启时不会挤掉玩家已有工具/物品；关闭也只替换快捷栏里的旗帜。",
   "litematica_bannercraft.config.prettyName.preloadInterval": "预置间隔",
   "litematica_bannercraft.config.name.preloadInterval": "预置间隔",
-  "litematica_bannercraft.config.comment.preloadInterval": "预置检查间隔（tick）。"
+  "litematica_bannercraft.config.comment.preloadInterval": "预置检查间隔（tick）。",
+  "litematica_bannercraft.message.config_open_failed": "§6[织补] §c设置界面被打印机 Mixin 冲突阻断，请移除/更新该打印机后再试"
 }

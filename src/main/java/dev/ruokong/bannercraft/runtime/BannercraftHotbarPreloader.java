@@ -57,6 +57,11 @@ public final class BannercraftHotbarPreloader {
             return;
         }
         Inventory inventory = mc.player.getInventory();
+        // 二改(zhaixianyu) 取最后一个同物品槽，固定快捷栏预置会被绕过/互相覆盖；
+        // 这类打印机交给拦截时按目标预置，不在这里动快捷栏。
+        if (dev.ruokong.bannercraft.runtime.PrinterCompat.prefersLastMatchingItem()) {
+            return;
+        }
         int selected = inventory.getSelectedSlot();
         if (!moveOneBanner(mc, inventory, targets, selected)) {
             lastLoggedTarget = -1;
