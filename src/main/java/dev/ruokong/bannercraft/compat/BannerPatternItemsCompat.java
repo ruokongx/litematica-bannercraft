@@ -3,15 +3,13 @@ package dev.ruokong.bannercraft.compat;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 
-import java.lang.reflect.Field;
 import java.util.LinkedHashMap;
-import java.util.Set;
 import java.util.Map;
+import java.util.Set;
 
 /**
- * 织布机图案物品的跨版本映射：
- * 1.21.1 只有 8 种图案物品；1.21.2+/26.x 新增 bricks（FIELD_MASONED）与 curly_border（BORDURE_INDENTED）。
- * 用反射取 Items 字段，版本不存在时跳过该图案。
+ * 1.21.1 的图案物品映射：该版本只有 8 种图案物品，没有 bricks / curly_border 的图案物品。
+ * 直接编译期引用 Items 常量（Loom 会重映射）；不要用反射访问 Items。
  */
 public final class BannerPatternItemsCompat {
     private BannerPatternItemsCompat() {
@@ -23,31 +21,14 @@ public final class BannerPatternItemsCompat {
             "flow", "guster", "bricks", "curly_border");
 
     static {
-        put("flower", "FLOWER_BANNER_PATTERN");
-        put("creeper", "CREEPER_BANNER_PATTERN");
-        put("skull", "SKULL_BANNER_PATTERN");
-        put("mojang", "MOJANG_BANNER_PATTERN");
-        put("globe", "GLOBE_BANNER_PATTERN");
-        put("piglin", "PIGLIN_BANNER_PATTERN");
-        put("flow", "FLOW_BANNER_PATTERN");
-        put("guster", "GUSTER_BANNER_PATTERN");
-        put("bricks", "FIELD_MASONED_BANNER_PATTERN", "BRICKS_BANNER_PATTERN");
-        put("curly_border", "BORDURE_INDENTED_BANNER_PATTERN", "CURLY_BORDER_BANNER_PATTERN");
-    }
-
-    private static void put(String id, String... fieldNames) {
-        for (String fieldName : fieldNames) {
-            try {
-                Field field = Items.class.getField(fieldName);
-                Object value = field.get(null);
-                if (value instanceof Item item) {
-                    ITEMS.put(id, item);
-                    return;
-                }
-            } catch (Throwable ignored) {
-                // 该版本没有这个字段，试下一个
-            }
-        }
+        ITEMS.put("flower", Items.FLOWER_BANNER_PATTERN);
+        ITEMS.put("creeper", Items.CREEPER_BANNER_PATTERN);
+        ITEMS.put("skull", Items.SKULL_BANNER_PATTERN);
+        ITEMS.put("mojang", Items.MOJANG_BANNER_PATTERN);
+        ITEMS.put("globe", Items.GLOBE_BANNER_PATTERN);
+        ITEMS.put("piglin", Items.PIGLIN_BANNER_PATTERN);
+        ITEMS.put("flow", Items.FLOW_BANNER_PATTERN);
+        ITEMS.put("guster", Items.GUSTER_BANNER_PATTERN);
     }
 
     public static Item itemFor(String patternId) {
@@ -73,4 +54,5 @@ public final class BannerPatternItemsCompat {
     /** 该版本理论上需要图案物品、但当前版本没有这个物品（如 1.21.1 的 bricks/curly_border）。 */
     public static boolean isUncraftable(String patternId) {
         return REQUIRES_ITEM.contains(patternId) && !ITEMS.containsKey(patternId);
-    }}
+    }
+}

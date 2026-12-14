@@ -16,6 +16,7 @@ import fi.dy.masa.litematica.schematic.placement.SubRegionPlacement;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.state.BlockState;
@@ -119,7 +120,7 @@ public final class BannercraftSelfTest {
         int commands = 0;
         for (String region : schematic.getAreaPositions().keySet()) {
             LitematicaBlockStateContainer container = schematic.getSubRegionContainer(region);
-            Map<BlockPos, ?> blockEntities = schematic.getBlockEntityMapForRegion(region);
+            Map<BlockPos, CompoundTag> blockEntities = schematic.getBlockEntityMapForRegion(region);
             SubRegionPlacement subRegion = placement.getRelativeSubRegionPlacement(region);
             if (container == null || subRegion == null) {
                 continue;
@@ -183,8 +184,8 @@ public final class BannercraftSelfTest {
         return property.getName() + "=" + property.getName(blockState.getValue(property));
     }
 
-    private static String bannerNbt(BlockState blockState, Map<BlockPos, ?> blockEntities, BlockPos relPos) {
-        Object blockEntityData = blockEntities != null ? blockEntities.get(relPos) : null;
+    private static String bannerNbt(BlockState blockState, Map<BlockPos, CompoundTag> blockEntities, BlockPos relPos) {
+        CompoundTag blockEntityData = blockEntities != null ? blockEntities.get(relPos) : null;
         if (blockEntityData == null) {
             return "";
         }

@@ -11,6 +11,7 @@ import fi.dy.masa.litematica.world.SchematicWorldHandler;
 import fi.dy.masa.litematica.world.WorldSchematic;
 import dev.ruokong.bannercraft.config.BannercraftConfig;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.block.AbstractBannerBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -108,7 +109,7 @@ public final class SchematicBannerScanner {
     private static void scanRegion(SchematicPlacement placement, LitematicaSchematic schematic,
                                    String region, List<Requirement> out, Logger logger) {
         LitematicaBlockStateContainer container = schematic.getSubRegionContainer(region);
-        Map<BlockPos, ?> blockEntities = schematic.getBlockEntityMapForRegion(region);
+        Map<BlockPos, CompoundTag> blockEntities = schematic.getBlockEntityMapForRegion(region);
         if (container == null || blockEntities == null || blockEntities.isEmpty()) {
             return;
         }
@@ -129,7 +130,7 @@ public final class SchematicBannerScanner {
             areaSize = size;
         }
 
-        for (Map.Entry<BlockPos, ?> entry : blockEntities.entrySet()) {
+        for (Map.Entry<BlockPos, CompoundTag> entry : blockEntities.entrySet()) {
             BlockPos relPos = entry.getKey();
             if (relPos == null || !isInside(relPos, size)) {
                 continue;

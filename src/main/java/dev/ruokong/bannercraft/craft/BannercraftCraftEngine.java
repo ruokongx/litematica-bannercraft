@@ -1062,7 +1062,7 @@ public final class BannercraftCraftEngine {
         List<Holder<BannerPattern>> patterns = menu.getSelectablePatterns();
         for (int i = 0; i < patterns.size(); i++) {
             var key = patterns.get(i).unwrapKey();
-            if (key.isPresent() && dev.ruokong.bannercraft.compat.ResourceKeyCompat.path(key.get()).equals(normalized)) {
+            if (key.isPresent() && key.get().location().getPath().equals(normalized)) {
                 return i;
             }
         }

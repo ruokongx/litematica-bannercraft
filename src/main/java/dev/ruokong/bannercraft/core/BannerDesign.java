@@ -1,8 +1,8 @@
 package dev.ruokong.bannercraft.core;
 
-import dev.ruokong.bannercraft.compat.NbtCompat;
-import dev.ruokong.bannercraft.compat.ResourceKeyCompat;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.world.item.BannerItem;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
@@ -40,43 +40,37 @@ public record BannerDesign(DyeColor baseColor, List<BannerLayer> layers) {
     /**
      * 从投影（litematic 数据）解析：方块状态给底色，方块实体 NBT 给层序。
      *
-     * <p>26.x 的方块实体数据里图案存在 {@code components.patterns}，
-     * 少数来源/旧数据可能在顶层 {@code patterns}；两种都兼容。</p>
-     *
-     * <p>参数用 {@link Object} 接收：26.x 是 MaLiLib {@code CompoundData}，
-     * 1.21.x 旧版 Litematica 是原版 {@code CompoundTag}，由 {@link NbtCompat} 反射读取。</p>
+     * <p>1.21.1 的旧版 Litematica 返回原版 {@code CompoundTag}：
+     * 方块实体里图案在 {@code patterns}，少数旧数据在顶层 {@code Patterns}。</p>
      */
-    public static BannerDesign of(BlockState state, Object blockEntityData) {
+    public static BannerDesign of(BlockState state, CompoundTag blockEntityData) {
         DyeColor base = baseColorOf(state);
         List<BannerLayer> layers = new ArrayList<>();
         if (blockEntityData != null) {
-            Object data = blockEntityData;
-            if (NbtCompat.contains(blockEntityData, "components")) {
-                Object components = NbtCompat.getCompound(blockEntityData, "components");
-                if (components != null && NbtCompat.size(components) > 0) {
-                    data = components;
-                }
+            CompoundTag data = blockEntityData;
+            CompoundTag components = blockEntityData.getCompound("components");
+            if (components != null && components.size() > 0) {
+                data = components;
             }
-            String patternsKey = NbtCompat.contains(data, "patterns") ? "patterns"
-                    : (NbtCompat.contains(data, "Patterns") ? "Patterns" : null);
+            String patternsKey = data.contains("patterns") ? "patterns"
+                    : (data.contains("Patterns") ? "Patterns" : null);
             if (patternsKey != null) {
-                Object list = NbtCompat.getList(data, patternsKey);
-                int size = NbtCompat.size(list);
+                ListTag list = data.getList(patternsKey, 10);
+                int size = list.size();
                 for (int i = 0; i < size; i++) {
-                    Object entry = NbtCompat.element(list, i);
-                    if (entry == null) {
+                    if (!(list.get(i) instanceof CompoundTag entry)) {
                         continue;
                     }
-                    if (NbtCompat.contains(entry, "Pattern")) {
+                    if (entry.contains("Pattern")) {
                         // 旧版（≤1.20.4）格式：Pattern 短码 + Color 数字 id，无法无损还原
                         layers.add(new BannerLayer(BannerLayer.LEGACY_UNKNOWN, DyeColor.WHITE));
                     } else {
-                        String pattern = NbtCompat.getString(entry, "pattern");
-                        String colorName = NbtCompat.getString(entry, "color");
+                        String pattern = entry.getString("pattern");
+                        String colorName = entry.getString("color");
                         layers.add(new BannerLayer(pattern, DyeColor.byName(colorName, DyeColor.WHITE)));
                     }
                 }
-            } else if (NbtCompat.contains(data, "Pattern") || NbtCompat.contains(data, "Base")) {
+            } else if (data.contains("Pattern") || data.contains("Base")) {
                 layers.add(new BannerLayer(BannerLayer.LEGACY_UNKNOWN, DyeColor.WHITE));
             }
         }
@@ -95,7 +89,7 @@ public record BannerDesign(DyeColor baseColor, List<BannerLayer> layers) {
             if (patterns != null) {
                 for (BannerPatternLayers.Layer layer : patterns.layers()) {
                     String id = layer.pattern().unwrapKey()
-                            .map(dev.ruokong.bannercraft.compat.ResourceKeyCompat::path)
+                            .map(key -> key.location().getPath())
                             .orElse("");
                     layers.add(new BannerLayer(id, layer.color()));
                 }
@@ -115,7 +109,7 @@ public record BannerDesign(DyeColor baseColor, List<BannerLayer> layers) {
         if (patterns != null) {
             for (BannerPatternLayers.Layer layer : patterns.layers()) {
                 String id = layer.pattern().unwrapKey()
-                        .map(dev.ruokong.bannercraft.compat.ResourceKeyCompat::path)
+                        .map(key -> key.location().getPath())
                         .orElse("");
                 layers.add(new BannerLayer(id, layer.color()));
             }
