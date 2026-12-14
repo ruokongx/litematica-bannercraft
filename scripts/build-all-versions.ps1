@@ -1,4 +1,4 @@
-﻿# 一次性构建全部 6 个版本的 jar（26.1/26.2/26.3/26.4 在 main，1.21.11/1.21.1 在各自分支）。
+# 一次性构建全部 6 个版本的 jar（26.1/26.2/26.3/26.4 在 main，1.21.11/1.21.1 在各自分支）。
 # 用法：
 #   .\scripts\build-all-versions.ps1 -Version 0.2.0 -JavaHome "C:\...\jdk-25"
 # 输出目录：dist/v<Version>/（或 -OutDir 指定）
@@ -20,6 +20,12 @@ if (-not $JavaHome -or -not (Test-Path $JavaHome)) {
 }
 $env:JAVA_HOME = $JavaHome
 $gradle = Join-Path $root "gradlew.bat"
+
+# 清理上次构建残留，避免旧版本 jar 被误选（尤其是 0.1.0 -> 0.2.0 升级时）
+$libsDir = Join-Path $root "build/libs"
+if (Test-Path $libsDir) {
+    Get-ChildItem $libsDir -Filter "*.jar" | Remove-Item -Force
+}
 
 function Invoke-Build([string]$label, [string]$workdir, [string[]]$targetArgs) {
     Write-Host "===== 构建 $label ====="
