@@ -229,5 +229,8 @@
   "litematica_bannercraft.config.prettyName.preloadInterval": "Preload interval",
   "litematica_bannercraft.config.name.preloadInterval": "Preload interval",
   "litematica_bannercraft.config.comment.preloadInterval": "Preload check interval in ticks.",
-  "litematica_bannercraft.message.config_open_failed": "§6[BannerCraft] §cConfig screen blocked by an incompatible printer Mixin; remove/update that printer"
+  "litematica_bannercraft.message.config_open_failed": "§6[BannerCraft] §cConfig screen blocked by an incompatible printer Mixin; remove/update that printer",
+  "litematica_bannercraft.config.prettyName.craftSyncTimeout": "Container Sync Timeout (s)",
+  "litematica_bannercraft.config.name.craftSyncTimeout": "Container Sync Timeout (s)",
+  "litematica_bannercraft.config.comment.craftSyncTimeout": "Maximum time to wait for the loom container data to sync (seconds). Increase it on high-latency servers."
 }

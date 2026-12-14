@@ -56,6 +56,8 @@ public final class BannercraftConfig {
     // ---- 合成（M3 无头织布机引擎） ----
     public static final ConfigInteger CRAFT_CLICK_INTERVAL = new ConfigInteger("craftClickInterval", 6, 1, 40,
             "合成时相邻两次槽位点击的间隔（tick）。默认保守，避免发包过快。").apply(I18N_PREFIX);
+    public static final ConfigInteger CRAFT_SYNC_TIMEOUT = new ConfigInteger("craftSyncTimeout", 20, 5, 120,
+            "等待织布机容器数据同步的最长时间（秒）。服务器延迟高或容器刷新慢时可调大。").apply(I18N_PREFIX);
     public static final ConfigInteger CRAFT_BATCH_LIMIT = new ConfigInteger("craftBatchLimit", 16, 1, 256,
             "一次启动最多合成多少面旗。").apply(I18N_PREFIX);
     public static final ConfigBoolean SHOW_CRAFT_SCREEN = new ConfigBoolean("showCraftingScreen", false,
@@ -132,9 +134,10 @@ public final class BannercraftConfig {
 
     /** 设置界面分页：合成。 */
     public static final List<IConfigBase> CRAFT_OPTIONS = List.of(
-            CRAFT_CLICK_INTERVAL,
-            CRAFT_BATCH_LIMIT,
             SHOW_CRAFT_SCREEN,
+            CRAFT_CLICK_INTERVAL,
+            CRAFT_SYNC_TIMEOUT,
+            CRAFT_BATCH_LIMIT,
             RESUME_INTERRUPTED
     );
 
@@ -169,9 +172,10 @@ public final class BannercraftConfig {
             HUD_KEEP_FOR_UNVERIFIED,
             COUNT_SHULKER_BANNERS,
             ADD_MATERIALS_TO_LIST,
-            CRAFT_CLICK_INTERVAL,
-            CRAFT_BATCH_LIMIT,
             SHOW_CRAFT_SCREEN,
+            CRAFT_CLICK_INTERVAL,
+            CRAFT_SYNC_TIMEOUT,
+            CRAFT_BATCH_LIMIT,
             RESUME_INTERRUPTED,
             INTERCEPT_ENABLED,
             INTERCEPT_COOLDOWN,

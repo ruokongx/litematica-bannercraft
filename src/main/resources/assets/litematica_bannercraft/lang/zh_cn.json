@@ -229,5 +229,8 @@
   "litematica_bannercraft.config.prettyName.preloadInterval": "预置间隔",
   "litematica_bannercraft.config.name.preloadInterval": "预置间隔",
   "litematica_bannercraft.config.comment.preloadInterval": "预置检查间隔（tick）。",
-  "litematica_bannercraft.message.config_open_failed": "§6[织补] §c设置界面被打印机 Mixin 冲突阻断，请移除/更新该打印机后再试"
+  "litematica_bannercraft.message.config_open_failed": "§6[织补] §c设置界面被打印机 Mixin 冲突阻断，请移除/更新该打印机后再试",
+  "litematica_bannercraft.config.prettyName.craftSyncTimeout": "容器同步超时（秒）",
+  "litematica_bannercraft.config.name.craftSyncTimeout": "容器同步超时（秒）",
+  "litematica_bannercraft.config.comment.craftSyncTimeout": "等待织布机容器数据同步的最长时间（秒）。服务器延迟高或容器刷新慢时可调大。"
 }

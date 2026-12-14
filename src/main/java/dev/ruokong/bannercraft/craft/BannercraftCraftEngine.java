@@ -59,7 +59,7 @@ import java.util.Map;
 public final class BannercraftCraftEngine {
     private static final BannercraftCraftEngine INSTANCE = new BannercraftCraftEngine();
     private static final int LOOM_SEARCH_RADIUS = 4;
-    private static final int MAX_SYNC_RETRIES = 120;
+    private static final int MIN_SYNC_RETRIES = 40;
     private static final int MAX_LOOM_DISTANCE_SQ = 25;
 
     public static BannercraftCraftEngine get() {
@@ -720,7 +720,7 @@ public final class BannercraftCraftEngine {
         }
         int targetIndex = patternIndex(menu, layer.patternId());
         if (targetIndex < 0) {
-            if (++missingRetries > MAX_SYNC_RETRIES) {
+            if (++missingRetries > maxSyncRetries()) {
                 syncTimeout("selectPattern");
             } else {
                 actionCooldown = 2;
@@ -744,7 +744,7 @@ public final class BannercraftCraftEngine {
         }
         Slot resultSlot = menu.getResultSlot();
         if (resultSlot.getItem().isEmpty()) {
-            if (++missingRetries > MAX_SYNC_RETRIES) {
+            if (++missingRetries > maxSyncRetries()) {
                 syncTimeout("takeResult");
             } else {
                 actionCooldown = 2;
@@ -754,7 +754,7 @@ public final class BannercraftCraftEngine {
         BannerDesign expectedAfter = expectedDesign(design, layerIndex + 1);
         if (!slotHasDesign(resultSlot, expectedAfter)) {
             missingRetries++;
-            if (missingRetries > MAX_SYNC_RETRIES) {
+            if (missingRetries > maxSyncRetries()) {
                 abortWithMessage(StringUtils.translate("litematica_bannercraft.craft.unexpected_result"), true);
             } else {
                 step = Step.SELECT_PATTERN;
@@ -774,7 +774,7 @@ public final class BannercraftCraftEngine {
 
     private void storeResult(LoomMenu menu, BannerDesign design) {
         if (menu.getCarried().isEmpty()) {
-            if (++missingRetries > MAX_SYNC_RETRIES) {
+            if (++missingRetries > maxSyncRetries()) {
                 syncTimeout("storeResult");
             } else {
                 actionCooldown = 2;
@@ -852,6 +852,12 @@ public final class BannercraftCraftEngine {
         if (done > 0) {
             message(StringUtils.translate("litematica_bannercraft.craft.done", done));
         }
+    }
+
+    /** 由配置项换算成重试次数：约 3 tick 一次重试，默认 20 秒。 */
+    private int maxSyncRetries() {
+        int seconds = BannercraftConfig.CRAFT_SYNC_TIMEOUT.getIntegerValue();
+        return Math.max(MIN_SYNC_RETRIES, seconds * 7);
     }
 
     /** 同步等待超时：日志带上具体步骤，避免只看到“容器同步超时”却不知道卡在哪。 */
@@ -945,7 +951,7 @@ public final class BannercraftCraftEngine {
             abortWithMessage(abortMessage + StringUtils.translate("litematica_bannercraft.craft.stash_hint"), true);
             return;
         }
-        if (++missingRetries > MAX_SYNC_RETRIES) {
+        if (++missingRetries > maxSyncRetries()) {
             syncTimeout("retryOrAbort");
             return;
         }
@@ -957,7 +963,7 @@ public final class BannercraftCraftEngine {
             abortWithMessage(StringUtils.translate("litematica_bannercraft.craft.state_lost"), false);
             return;
         }
-        if (++missingRetries > MAX_SYNC_RETRIES) {
+        if (++missingRetries > maxSyncRetries()) {
             syncTimeout("retryOrAbortDesign");
             return;
         }
