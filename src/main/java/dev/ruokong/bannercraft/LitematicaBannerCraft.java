@@ -104,9 +104,7 @@ public class LitematicaBannerCraft implements ClientModInitializer {
     private static void registerHotkeyActions() {
         try {
             BannercraftConfig.OPEN_CONFIG.getKeybind().setCallback((action, keybind) -> {
-                if (!BannercraftConfig.enabled()) {
-                    return true;
-                }
+                // 设置界面是元操作：总开关关掉后仍然允许 B 打开，方便重新开启。
                 GuiBase.openGui(new BannercraftConfigScreen(null));
                 return true;
             });
