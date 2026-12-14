@@ -199,7 +199,7 @@ public final class BannerDiffCalculator {
 
                 Item patternItem = BannerPatternIndex.itemFor(layer.patternId());
                 if (patternItem != null) {
-                    add(totals, names, patternItem,
+                    addReusable(totals, names, patternItem,
                             fi.dy.masa.malilib.util.StringUtils.translate(
                                     "litematica_bannercraft.material.pattern_item",
                                     BannerNames.pattern(layer.patternId())), 1);
@@ -247,4 +247,11 @@ public final class BannerDiffCalculator {
         totals.merge(item, count, Integer::sum);
         names.putIfAbsent(item, name);
     }
+    /** 可重复使用、不会被消耗的材料（如旗帜图案物品）：同一种物品只算 1 个。 */
+    private static void addReusable(Map<Item, Integer> totals, Map<Item, String> names,
+                                    Item item, String name, int count) {
+        totals.merge(item, count, Integer::max);
+        names.putIfAbsent(item, name);
+    }
+
 }
