@@ -1,65 +1,54 @@
-# GitHub 上传与发布步骤
+# GitHub 发布步骤（v0.2.0）
 
-## 1. 初始化远程并推送
+> 前置：`main` / `mc-1.21.11` / `mc-1.21.1` 三个分支都已提交，`gradle.properties` 中 `mod_version=0.2.0` 一致。
 
-```powershell
-cd D:\DSH\dshProject\LitematicaBannerCraft
-git remote add origin https://github.com/<你的用户名>/litematica-bannercraft.git
-git push -u origin main
-git push origin --tags
-```
-
-如果仓库已存在，用 `git remote set-url origin ...` 或直接在 GitHub 网页导入。
-
-## 2. 打版本标签（若本地未打）
+## 1. 本地构建六版本
 
 ```powershell
-git tag -a v0.1.0 -m "Litematica BannerCraft 0.1.0（26.1 / 26.2 / 26.3）"
-git push origin v0.1.0
-```
-
-## 3. 生成发布产物
-
-```powershell
-.\scripts\package-release.ps1 -Version 0.1.0 `
+.\scripts\build-all-versions.ps1 -Version 0.2.0 `
   -JavaHome "C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot"
 ```
 
-产物在 `dist/v0.1.0/`：
+产物在 `dist/v0.2.0/`：
 
-- `litematica-bannercraft-0.1.0+26.3.jar`
-- `litematica-bannercraft-0.1.0+26.2.jar`
-- `litematica-bannercraft-0.1.0+26.1.jar`
-- `SHA256SUMS.txt`
-- `LICENSE` / `THIRD-PARTY-NOTICES.md` / `RELEASE_NOTES.md`
-- `litematica-bannercraft-0.1.0.zip`
+- `litematica-bannercraft-0.2.0+26.1.jar`
+- `litematica-bannercraft-0.2.0+26.2.jar`
+- `litematica-bannercraft-0.2.0+26.3.jar`
+- `litematica-bannercraft-0.2.0+26.4.jar`
+- `litematica-bannercraft-0.2.0+1.21.11.jar`
+- `litematica-bannercraft-0.2.0+1.21.1.jar`
+- `SHA256SUMS.txt` / `litematica-bannercraft-0.2.0.zip` / `RELEASE_NOTES.md` / `LICENSE` / `THIRD-PARTY-NOTICES.md`
 
-## 4. 创建 GitHub Release
-
-用 GitHub CLI：
+## 2. 推送分支和 tag
 
 ```powershell
-gh release create v0.1.0 `
-  "dist/v0.1.0/litematica-bannercraft-0.1.0+26.3.jar" `
-  "dist/v0.1.0/litematica-bannercraft-0.1.0+26.2.jar" `
-  "dist/v0.1.0/litematica-bannercraft-0.1.0+26.1.jar" `
-  "dist/v0.1.0/SHA256SUMS.txt" `
-  "dist/v0.1.0/litematica-bannercraft-0.1.0.zip" `
-  --title "Litematica BannerCraft 0.1.0" `
-  --notes-file docs/RELEASE_NOTES-v0.1.0.md
+git push origin main
+git push origin mc-1.21.11 mc-1.21.1
+
+git tag -a v0.2.0 -m "Litematica BannerCraft 0.2.0（MC 26.1-26.4 / 1.21.11 / 1.21.1）"
+git push origin v0.2.0
 ```
 
-或网页：Releases → Draft a new release → 选 `v0.1.0` → 上传上面文件 → 正文粘贴 `docs/RELEASE_NOTES-v0.1.0.md`。
+推送 `v*` tag 会触发 `.github/workflows/release.yml`，自动构建六版本并创建 GitHub Release。
 
-## 5. 仓库设置建议
+## 3. 手动创建 Release（如果不用 CI）
 
-- **Fork**：GitHub 默认允许 Fork；本项目 MIT，无需额外声明，README 已写「欢迎 Fork」。
-- Description：`Litematica 附属模组：投影缺旗统计 + 无头织旗 + 放置拦截（纯客户端，MIT）`
-- Topics：`minecraft` `fabric` `litematica` `banner` `client-side` `mit`
-- 建议开启 Issues（问题反馈）与 Discussions（可选）。
+```powershell
+gh release create v0.2.0 `
+  "dist/v0.2.0/litematica-bannercraft-0.2.0+26.1.jar" `
+  "dist/v0.2.0/litematica-bannercraft-0.2.0+26.2.jar" `
+  "dist/v0.2.0/litematica-bannercraft-0.2.0+26.3.jar" `
+  "dist/v0.2.0/litematica-bannercraft-0.2.0+26.4.jar" `
+  "dist/v0.2.0/litematica-bannercraft-0.2.0+1.21.11.jar" `
+  "dist/v0.2.0/litematica-bannercraft-0.2.0+1.21.1.jar" `
+  "dist/v0.2.0/litematica-bannercraft-0.2.0.zip" `
+  "dist/v0.2.0/SHA256SUMS.txt" `
+  --title "Litematica BannerCraft 0.2.0" `
+  --notes-file docs/RELEASE_NOTES-v0.2.0.md
+```
 
-## 6. 发布后检查
+## 4. 发布后
 
-1. Actions 里 `build` workflow 三个矩阵全绿。
-2. Release 附件齐全、`SHA256SUMS.txt` 可校验。
-3. README 的下载段落（相对链接 `../../releases`）点击可到 Releases 页。
+- 检查 Release 附件数量/文件名；
+- 检查 `README` 的版本号和下载表；
+- 保留 `backup/*` 标签与 v0.1.0 Release 作为回滚点。
