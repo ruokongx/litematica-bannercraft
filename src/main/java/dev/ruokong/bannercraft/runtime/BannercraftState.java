@@ -80,6 +80,7 @@ public final class BannercraftState implements IClientTickHandler {
             // 玩家放置/破坏不需要重扫投影，只要重算世界差量
             recomputeDiff(mc);
         }
+        dev.ruokong.bannercraft.runtime.BannercraftHotbarPreloader.tick(mc);
         dev.ruokong.bannercraft.dev.BannercraftSelfTest.tick(mc);
     }
 
