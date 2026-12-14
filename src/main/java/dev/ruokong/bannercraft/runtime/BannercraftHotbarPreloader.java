@@ -1,13 +1,13 @@
 package dev.ruokong.bannercraft.runtime;
 
 import dev.ruokong.bannercraft.LitematicaBannerCraft;
-import dev.ruokong.bannercraft.compat.ContainerClickCompat;
 import dev.ruokong.bannercraft.config.BannercraftConfig;
 import dev.ruokong.bannercraft.core.BannerDesign;
 import dev.ruokong.bannercraft.core.SchematicBannerScanner;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.BannerItem;
@@ -43,7 +43,8 @@ public final class BannercraftHotbarPreloader {
             return;
         }
         // 打开 GUI/容器、或者打印机正在操作容器时不抢槽
-        if (mc.screen != null || mc.player.containerMenu != mc.player.inventoryMenu) {
+        if (dev.ruokong.bannercraft.compat.ScreenCompat.currentScreen(mc) != null
+                || mc.player.containerMenu != mc.player.inventoryMenu) {
             return;
         }
         int interval = Math.max(1, BannercraftConfig.PRELOAD_INTERVAL.getIntegerValue());
@@ -131,7 +132,7 @@ public final class BannercraftHotbarPreloader {
             if (sourceMenu < 0) {
                 continue;
             }
-            ContainerClickCompat.click(mc, menu, sourceMenu, target, ContainerClickCompat.Kind.SWAP);
+            mc.gameMode.handleContainerInput(menu.containerId, sourceMenu, target, ContainerInput.SWAP, mc.player);
             if (BannercraftConfig.debug()) {
                 LitematicaBannerCraft.LOGGER.info(
                         "[织补][preload] 预置旗帜到快捷栏 slot={} <- 主背包 slot={} 设计={}",
