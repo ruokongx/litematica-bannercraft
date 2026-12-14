@@ -1,5 +1,7 @@
 # Litematica BannerCraft · 织补
 
+![织补图标](docs/icon.png)
+
 > 给 Litematica 投影补上「织旗」的那一环：**读投影 → 算缺旗 → 后台织旗 → 守住放置关**。
 
 - **纯客户端** Fabric 模组，服务端无需安装
