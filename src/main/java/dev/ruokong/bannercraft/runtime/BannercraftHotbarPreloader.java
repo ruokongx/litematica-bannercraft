@@ -57,7 +57,7 @@ public final class BannercraftHotbarPreloader {
             return;
         }
         Inventory inventory = mc.player.getInventory();
-        int selected = inventory.getSelectedSlot();
+        int selected = dev.ruokong.bannercraft.compat.InventorySelectionCompat.getSelected(inventory);
         if (!moveOneBanner(mc, inventory, targets, selected)) {
             lastLoggedTarget = -1;
         }
