@@ -94,6 +94,11 @@ public abstract class MaterialCacheMixin {
         if (mc.level == null) {
             return;
         }
+        // 目标位置可能来自射线缓存偏差；方块底色必须与设计底色一致，避免白底被注入成绿底。
+        if (state.getBlock().asItem()
+                != dev.ruokong.bannercraft.compat.ItemColorCompat.banner(design.baseColor())) {
+            return;
+        }
         ItemStack stack = buildStackFromDesign(design, mc.level);
         if (stack != null) {
             if (dev.ruokong.bannercraft.config.BannercraftConfig.debug()
