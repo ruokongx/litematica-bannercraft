@@ -26,7 +26,17 @@ public class BannercraftConfigScreen extends GuiConfigsBase {
 
     @Override
     public void initGui() {
-        super.initGui();
+        try {
+            super.initGui();
+        } catch (Throwable t) {
+            // 打印机的 Mixin 可能与 MaLiLib 冲突，加载 WidgetConfigOption 时抛异常。
+            // 兜底退出界面，避免整个游戏崩溃。
+            LitematicaBannerCraft.LOGGER.error("[织补] 打开设置界面失败（打印机/MaLiLib Mixin 冲突？）", t);
+            net.minecraft.client.Minecraft.getInstance().setScreen(null);
+            fi.dy.masa.malilib.util.InfoUtils.printActionbarMessage(
+                    StringUtils.translate("litematica_bannercraft.message.config_open_failed"));
+            return;
+        }
         this.clearOptions();
 
         int x = 10;

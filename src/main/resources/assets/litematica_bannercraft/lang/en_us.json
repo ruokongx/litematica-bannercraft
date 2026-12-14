@@ -225,5 +225,6 @@
   "litematica_bannercraft.config.comment.preloadOnlyEmpty": "When enabled, never replaces tools or items already in the hotbar.",
   "litematica_bannercraft.config.prettyName.preloadInterval": "Preload interval",
   "litematica_bannercraft.config.name.preloadInterval": "Preload interval",
-  "litematica_bannercraft.config.comment.preloadInterval": "Preload check interval in ticks."
+  "litematica_bannercraft.config.comment.preloadInterval": "Preload check interval in ticks.",
+  "litematica_bannercraft.message.config_open_failed": "§6[BannerCraft] §cConfig screen blocked by an incompatible printer Mixin; remove/update that printer"
 }
