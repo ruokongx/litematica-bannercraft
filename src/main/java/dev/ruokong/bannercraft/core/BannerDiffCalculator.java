@@ -200,8 +200,7 @@ public final class BannerDiffCalculator {
                 Item patternItem = BannerPatternIndex.itemFor(layer.patternId());
                 if (patternItem != null) {
                     add(totals, names, patternItem,
-                            fi.dy.masa.malilib.util.StringUtils.translate("litematica_bannercraft.material.pattern_item",
-                                    BannerNames.pattern(layer.patternId())), 1);
+                            new ItemStack(patternItem).getHoverName().getString(), 1);
                 }
             }
         }

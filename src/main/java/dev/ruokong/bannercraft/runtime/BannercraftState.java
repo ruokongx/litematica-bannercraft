@@ -62,11 +62,15 @@ public final class BannercraftState implements IClientTickHandler {
             BannercraftHudRenderer.ensureRegistered();
         }
         // 合成引擎独立于扫描开关运行（玩家主动启停）
-        dev.ruokong.bannercraft.craft.BannercraftCraftEngine.get().tick(mc);
-        dev.ruokong.bannercraft.craft.BannercraftCraftEngine.get().tickScreenGuard(mc);
         if (!BannercraftConfig.enabled()) {
+            var engine = dev.ruokong.bannercraft.craft.BannercraftCraftEngine.get();
+            if (engine.isActive()) {
+                engine.stop();
+            }
             return;
         }
+        dev.ruokong.bannercraft.craft.BannercraftCraftEngine.get().tick(mc);
+        dev.ruokong.bannercraft.craft.BannercraftCraftEngine.get().tickScreenGuard(mc);
 
         long intervalMillis = Math.max(1, BannercraftConfig.SCAN_INTERVAL.getIntegerValue()) * 1000L;
         long now = System.currentTimeMillis();

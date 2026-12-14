@@ -147,6 +147,9 @@ public final class BannercraftPlacementGuard {
      * Easy Place 仍按原逻辑（只切快捷栏）。
      */
     public static Decision decidePlacement(BannerDesign required, boolean automated) {
+        if (!BannercraftConfig.enabled()) {
+            return Decision.ALLOW;
+        }
         if (required == null) {
             return Decision.ALLOW;
         }

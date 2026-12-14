@@ -86,18 +86,7 @@ public final class BannercraftConfigHandler implements IConfigHandler {
             return;
         }
         boolean changed = false;
-        try {
-            if ("R".equals(BannercraftConfig.RESCAN.getHotkeyStringValue())) {
-                BannercraftConfig.RESCAN.setHotkeyStringValue("");
-                changed = true;
-            }
-            if ("H".equals(BannercraftConfig.TOGGLE_HUD.getHotkeyStringValue())) {
-                BannercraftConfig.TOGGLE_HUD.setHotkeyStringValue("");
-                changed = true;
-            }
-        } catch (Throwable ignored) {
-            return;
-        }
+        // 旧版本曾把 R/H 默认热键清空；现在 R/H 是正式默认值，不再清空。
         loadedVersion = CONFIG_VERSION;
         if (changed) {
             save();
