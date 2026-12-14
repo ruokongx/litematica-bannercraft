@@ -1,4 +1,4 @@
-# 一次性构建全部 6 个版本的 jar（26.1/26.2/26.3/26.4 在 main，1.21.11/1.21.1 在各自分支）。
+﻿# 一次性构建全部 6 个版本的 jar（26.1/26.2/26.3/26.4 在 main，1.21.11/1.21.1 在各自分支）。
 # 用法：
 #   .\scripts\build-all-versions.ps1 -Version 0.2.0 -JavaHome "C:\...\jdk-25"
 # 输出目录：dist/v<Version>/（或 -OutDir 指定）
