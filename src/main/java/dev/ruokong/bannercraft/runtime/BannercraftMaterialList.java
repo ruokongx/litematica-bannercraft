@@ -32,6 +32,25 @@ public final class BannercraftMaterialList {
     private BannercraftMaterialList() {
     }
 
+    /**
+     * 总开关切换后立即让当前投影材料列表重算一次（移除/恢复织补追加行）。
+     * 用反射访问 Litematica 的 DataManager，避免给不同 Litematica 版本增加编译依赖。
+     */
+    public static void refreshIfPresent() {
+        try {
+            Class<?> dataManager = Class.forName("fi.dy.masa.litematica.data.DataManager");
+            Object list = dataManager.getMethod("getMaterialList").invoke(null);
+            if (list == null) {
+                return;
+            }
+            list.getClass().getMethod("getMaterialsAll").invoke(list);
+            list.getClass().getMethod("refreshPreFilteredList").invoke(list);
+            list.getClass().getMethod("updateCounts").invoke(list);
+        } catch (Throwable ignored) {
+            // 材料列表未打开/版本 API 不同：下次打开时也会自动按开关状态重算
+        }
+    }
+
     /** 需要追加的材料行（没有需求时返回空列表；总关闭时同样为空并会移除旧行）。 */
     public static List<MaterialListEntry> extraEntries() {
         if (!BannercraftConfig.enabled() || !BannercraftConfig.ADD_MATERIALS_TO_LIST.getBooleanValue()) {
