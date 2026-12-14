@@ -204,7 +204,7 @@ public final class BannercraftPlacementGuard {
         // 这里把正确设计挪到“打印机下一次会选中的那个快捷栏槽”，
         // 避免我们换好手之后它又立刻切回错误图案。
         if (!hotbarOnly) {
-            int printerPick = findFirstBannerSlot(inventory, required);
+            int printerPick = findPrinterBannerSlot(inventory, required);
             if (printerPick >= 0
                     && !required.equals(BannerDesign.ofItem(inventory.getItem(printerPick)))) {
                 int source = findExactDesignSlot(inventory, required);
@@ -321,18 +321,26 @@ public final class BannercraftPlacementGuard {
      * 只在快捷栏里找设计正确的旗帜并切过去（不动背包），
      * 用于 Easy Place：避免和它的取物/还原逻辑抢槽位导致物品被搅乱。
      */
-    /** 打印机按物品类型（同色任意图案）寻找旗帜时的第一个槽位，0-8 为快捷栏。 */
-    private static int findFirstBannerSlot(Inventory inventory, BannerDesign required) {
+    /**
+     * 打印机按物品类型（同色任意图案）寻找旗帜时的槽位，0-8 为快捷栏。
+     * 原版/HANA 通常取第一个匹配槽；二改(zhaixianyu)的 switchToItems 取最后一个匹配槽。
+     */
+    private static int findPrinterBannerSlot(Inventory inventory, BannerDesign required) {
         net.minecraft.world.item.Item baseItem =
                 dev.ruokong.bannercraft.compat.ItemColorCompat.banner(required.baseColor());
+        boolean last = dev.ruokong.bannercraft.runtime.PrinterCompat.prefersLastMatchingItem();
         int size = Math.min(36, inventory.getContainerSize());
+        int found = -1;
         for (int i = 0; i < size; i++) {
             ItemStack stack = inventory.getItem(i);
             if (!stack.isEmpty() && stack.getItem() == baseItem) {
-                return i;
+                found = i;
+                if (!last) {
+                    return i;
+                }
             }
         }
-        return -1;
+        return found;
     }
 
     /** 背包/快捷栏里设计完全正确的旗帜槽位。 */

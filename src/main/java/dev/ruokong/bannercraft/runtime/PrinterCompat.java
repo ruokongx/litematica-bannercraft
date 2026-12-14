@@ -125,6 +125,11 @@ public final class PrinterCompat {
     }
 
     /** 每个分支的推荐策略（当前都推荐「拦截 + 换手」；以后发现差异再单独调）。 */
+    /** 二改(zhaixianyu) 的 switchToItems 扫描背包时取“最后一个同物品槽”，需要把正确图案预置到最后槽。 */
+    public static boolean prefersLastMatchingItem() {
+        return fork == Fork.ZHAIXIANYU;
+    }
+
     public static PrinterMode recommendedMode(Fork detected) {
         return switch (detected) {
             case ORIGINAL -> PrinterMode.ASSIST;
