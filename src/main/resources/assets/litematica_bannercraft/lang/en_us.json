@@ -7,7 +7,6 @@
   "litematica_bannercraft.gui.tab.hotkeys": "Hotkeys",
   "litematica_bannercraft.gui.button.open_config": "Weave Settings",
   "litematica_bannercraft.hotkeys.category": "Litematica BannerCraft",
-
   "litematica_bannercraft.config.prettyName.enabled": "Enabled",
   "litematica_bannercraft.config.name.enabled": "Enabled",
   "litematica_bannercraft.config.comment.enabled": "Master switch: when off, projections are not scanned and the HUD is hidden.",
@@ -53,7 +52,6 @@
   "litematica_bannercraft.config.prettyName.toggleHud": "Toggle HUD",
   "litematica_bannercraft.config.name.toggleHud": "Toggle HUD",
   "litematica_bannercraft.config.comment.toggleHud": "Toggle the missing-banner HUD.",
-
   "litematica_bannercraft.hud.title": "§6[BannerCraft] ",
   "litematica_bannercraft.hud.required": "§fneed %s",
   "litematica_bannercraft.hud.placed": "§7 placed §a%s",
@@ -68,18 +66,14 @@
   "litematica_bannercraft.hud.material_entry": "§f%s§7×§f%s",
   "litematica_bannercraft.hud.material_pattern": "§f%s",
   "litematica_bannercraft.hud.ellipsis": "§7…",
-
   "litematica_bannercraft.message.rescan_requested": "§6[BannerCraft] §fProjection rescan requested",
   "litematica_bannercraft.message.hud_on": "§6[BannerCraft] §fHUD §aon",
   "litematica_bannercraft.message.hud_off": "§6[BannerCraft] §fHUD §coff",
-
   "litematica_bannercraft.material.blank_banner": "%s blank banner",
   "litematica_bannercraft.material.dye": "%s dye",
   "litematica_bannercraft.material.pattern_item": "%s pattern item",
-
   "litematica_bannercraft.design.base": "%s base",
   "litematica_bannercraft.design.layer": "%s %s",
-
   "litematica_bannercraft.color.unknown": "unknown",
   "litematica_bannercraft.color.white": "white",
   "litematica_bannercraft.color.orange": "orange",
@@ -97,7 +91,6 @@
   "litematica_bannercraft.color.green": "green",
   "litematica_bannercraft.color.red": "red",
   "litematica_bannercraft.color.black": "black",
-
   "litematica_bannercraft.pattern.empty": "empty",
   "litematica_bannercraft.pattern.legacy": "legacy pattern",
   "litematica_bannercraft.pattern.stripe_bottom": "bottom stripe",
@@ -142,7 +135,6 @@
   "litematica_bannercraft.pattern.piglin": "piglin",
   "litematica_bannercraft.pattern.flow": "flow",
   "litematica_bannercraft.pattern.guster": "guster",
-
   "litematica_bannercraft.config.prettyName.craftClickInterval": "Craft Click Interval (t)",
   "litematica_bannercraft.config.name.craftClickInterval": "Craft Click Interval (t)",
   "litematica_bannercraft.config.comment.craftClickInterval": "Ticks between slot clicks while crafting. Conservative by default.",
@@ -189,7 +181,6 @@
   "litematica_bannercraft.config.prettyName.startCrafting": "Start / Stop Crafting",
   "litematica_bannercraft.config.name.startCrafting": "Start / Stop Crafting",
   "litematica_bannercraft.config.comment.startCrafting": "Start background crafting from the current missing-banner list (needs a nearby loom). Press again while running to stop.",
-
   "litematica_bannercraft.craft.started": "§6[BannerCraft] §fCrafting %s banner(s) in the background §7(covered by inventory: %s)",
   "litematica_bannercraft.craft.started_partial": "§6[BannerCraft] §fCrafting %s banner(s) in the background §7(covered by inventory: %s; materials only allow %s complete banner(s) right now, will stop for more materials)",
   "litematica_bannercraft.craft.progress": "§6[BannerCraft] §f%s/%s · %s · layer %s/%s",
@@ -216,11 +207,23 @@
   "litematica_bannercraft.craft.resumed": "§6[BannerCraft] §fResuming unfinished crafting: %s",
   "litematica_bannercraft.craft.resume_hint": " §7(press the key again to resume)",
   "litematica_bannercraft.craft.dropped": "§6[BannerCraft] §eInventory full - item dropped on the ground",
-
   "litematica_bannercraft.intercept.blocked": "§6[BannerCraft] §cWrong banner blocked - this spot needs: %s",
   "litematica_bannercraft.config.prettyName.toggleMod": "Master switch",
   "litematica_bannercraft.config.name.toggleMod": "Master switch",
   "litematica_bannercraft.config.comment.toggleMod": "Enable/disable BannerCraft (no scanning, crafting, or interception while disabled).",
   "litematica_bannercraft.message.mod_on": "§6[BannerCraft] §aEnabled",
   "litematica_bannercraft.message.mod_off": "§6[BannerCraft] §cDisabled",
-  "litematica_bannercraft.message.disabled_hint": "§6[BannerCraft] §cDisabled; press K to enable"}
+  "litematica_bannercraft.message.disabled_hint": "§6[BannerCraft] §cDisabled; press K to enable",
+  "litematica_bannercraft.config.prettyName.preloadHotbarBanners": "Preload hotbar banners",
+  "litematica_bannercraft.config.name.preloadHotbarBanners": "Preload hotbar banners",
+  "litematica_bannercraft.config.comment.preloadHotbarBanners": "Move crafted banners from the inventory into reserved hotbar slots.",
+  "litematica_bannercraft.config.prettyName.preloadHotbarSlots": "Preload slots",
+  "litematica_bannercraft.config.name.preloadHotbarSlots": "Preload slots",
+  "litematica_bannercraft.config.comment.preloadHotbarSlots": "Hotbar slots 1-9, comma separated; default 7,8,9 to avoid printer slots and the held slot.",
+  "litematica_bannercraft.config.prettyName.preloadOnlyEmpty": "Only empty slots",
+  "litematica_bannercraft.config.name.preloadOnlyEmpty": "Only empty slots",
+  "litematica_bannercraft.config.comment.preloadOnlyEmpty": "When enabled, never replaces tools or items already in the hotbar.",
+  "litematica_bannercraft.config.prettyName.preloadInterval": "Preload interval",
+  "litematica_bannercraft.config.name.preloadInterval": "Preload interval",
+  "litematica_bannercraft.config.comment.preloadInterval": "Preload check interval in ticks."
+}
