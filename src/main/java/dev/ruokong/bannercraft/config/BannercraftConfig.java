@@ -2,10 +2,12 @@ package dev.ruokong.bannercraft.config;
 
 import fi.dy.masa.malilib.config.IConfigBase;
 import fi.dy.masa.malilib.config.options.ConfigBoolean;
+import fi.dy.masa.malilib.config.options.ConfigBooleanHotkeyed;
 import fi.dy.masa.malilib.config.options.ConfigHotkey;
 import fi.dy.masa.malilib.config.options.ConfigInteger;
 import fi.dy.masa.malilib.config.options.ConfigOptionList;
 import fi.dy.masa.malilib.config.options.ConfigString;
+import fi.dy.masa.malilib.hotkeys.IHotkey;
 import dev.ruokong.bannercraft.runtime.PrinterMode;
 
 import java.util.List;
@@ -23,8 +25,9 @@ public final class BannercraftConfig {
     private static final String I18N_PREFIX = "litematica_bannercraft.config";
 
     // ---- 通用 ----
-    public static final ConfigBoolean ENABLED = new ConfigBoolean("enabled", true,
-            "总开关：关闭后不再扫描投影、不显示 HUD。").apply(I18N_PREFIX);
+    /** 总开关：与投影模组一致，布尔值 + 行内快捷键按钮。 */
+    public static final ConfigBooleanHotkeyed ENABLED = new ConfigBooleanHotkeyed("enabled", true, "",
+            "总开关：关闭后不扫描、不合成、不拦截、不追加材料；右侧按钮可绑定开关快捷键。").apply(I18N_PREFIX);
     public static final ConfigInteger SCAN_INTERVAL = new ConfigInteger("scanInterval", 5, 1, 60,
             "重新扫描投影的间隔（秒）。放置/移动投影会自动触发重扫。").apply(I18N_PREFIX);
     public static final ConfigBoolean DEBUG = new ConfigBoolean("debugLog", true,
@@ -105,9 +108,6 @@ public final class BannercraftConfig {
     public static final ConfigHotkey START_CRAFT = new ConfigHotkey("startCrafting", "G",
             "按当前缺旗清单开始后台合成（需要附近有织布机）。运行中再按一次 = 停止合成。").apply(I18N_PREFIX);
 
-    public static final ConfigHotkey TOGGLE_MOD = new ConfigHotkey("toggleMod", "",
-            "总开关快捷键：启用/关闭织补（默认不绑定，自行分配；关闭后不扫描、不合成、不拦截、不追加材料）。").apply(I18N_PREFIX);
-
     /** 设置界面分页：通用。 */
     public static final List<IConfigBase> GENERAL_OPTIONS = List.of(
             ENABLED,
@@ -186,9 +186,10 @@ public final class BannercraftConfig {
             PRELOAD_INTERVAL
     );
 
-    public static final List<ConfigHotkey> HOTKEYS = List.of(
+    /** 热键注册列表；总开关是布尔热键，和投影模组一样显示在对应选项行内。 */
+    public static final List<IHotkey> HOTKEYS = List.of(
+            ENABLED,
             OPEN_CONFIG,
-            TOGGLE_MOD,
             START_CRAFT,
             RESCAN,
             TOGGLE_HUD

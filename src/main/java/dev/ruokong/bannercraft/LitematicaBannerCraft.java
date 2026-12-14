@@ -143,9 +143,9 @@ public class LitematicaBannerCraft implements ClientModInitializer {
         }
 
         try {
-            BannercraftConfig.TOGGLE_MOD.getKeybind().setCallback((action, keybind) -> {
-                boolean nowEnabled = !BannercraftConfig.ENABLED.getBooleanValue();
-                BannercraftConfig.ENABLED.setBooleanValue(nowEnabled);
+            BannercraftConfig.ENABLED.getKeybind().setCallback((action, keybind) -> {
+                BannercraftConfig.ENABLED.toggleBooleanValue();
+                boolean nowEnabled = BannercraftConfig.enabled();
                 if (!nowEnabled) {
                     dev.ruokong.bannercraft.craft.BannercraftCraftEngine.get().stop();
                 } else {

@@ -9,7 +9,7 @@
   "litematica_bannercraft.hotkeys.category": "Litematica BannerCraft",
   "litematica_bannercraft.config.prettyName.enabled": "Enabled",
   "litematica_bannercraft.config.name.enabled": "Enabled",
-  "litematica_bannercraft.config.comment.enabled": "Master switch: when off, projections are not scanned and the HUD is hidden.",
+  "litematica_bannercraft.config.comment.enabled": "Master switch: disables scanning, crafting, interception and material injection. Bind a key with the button on the right.",
   "litematica_bannercraft.config.prettyName.scanInterval": "Scan Interval (s)",
   "litematica_bannercraft.config.name.scanInterval": "Scan Interval (s)",
   "litematica_bannercraft.config.comment.scanInterval": "Seconds between projection rescans. Placing/moving a projection triggers an immediate rescan.",
