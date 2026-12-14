@@ -217,4 +217,10 @@
   "litematica_bannercraft.craft.resume_hint": " §7（再按一次开始键继续）",
   "litematica_bannercraft.craft.dropped": "§6[织补] §e背包已满，成品已丢在脚下",
 
-  "litematica_bannercraft.intercept.blocked": "§6[织补] §c已拦下放错的旗（此格需要：%s）"}
+  "litematica_bannercraft.intercept.blocked": "§6[织补] §c已拦下放错的旗（此格需要：%s）",
+  "litematica_bannercraft.config.prettyName.toggleMod": "总开关",
+  "litematica_bannercraft.config.name.toggleMod": "总开关",
+  "litematica_bannercraft.config.comment.toggleMod": "启用/关闭织补（关闭后不扫描、不合成、不拦截）。",
+  "litematica_bannercraft.message.mod_on": "§6[织补] §a已启用",
+  "litematica_bannercraft.message.mod_off": "§6[织补] §c已关闭",
+  "litematica_bannercraft.message.disabled_hint": "§6[织补] §c当前已关闭，按 K 开启"}
