@@ -152,6 +152,7 @@ public class LitematicaBannerCraft implements ClientModInitializer {
                     BannercraftState.get().requestScan();
                 }
                 dev.ruokong.bannercraft.config.BannercraftConfigHandler.saveNow();
+                dev.ruokong.bannercraft.runtime.BannercraftMaterialList.refreshIfPresent();
                 InfoUtils.printActionbarMessage(StringUtils.translate(
                         nowEnabled ? "litematica_bannercraft.message.mod_on"
                                    : "litematica_bannercraft.message.mod_off"));
