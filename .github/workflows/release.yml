@@ -1,0 +1,195 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "已存在的版本 tag（例如 v0.2.0）"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-main:
+    name: build 26.x jars
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate Gradle wrapper
+        uses: gradle/actions/wrapper-validation@v4
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build 26.1 / 26.2 / 26.3 / 26.4
+        run: |
+          set -e
+          chmod +x gradlew
+          version=$(grep '^mod_version=' gradle.properties | cut -d= -f2)
+          mkdir -p out
+          ./gradlew build --no-daemon
+          cp build/libs/litematica-bannercraft-$version.jar "out/litematica-bannercraft-$version+26.3.jar"
+          ./gradlew build --no-daemon -PtargetMc=26.4 -PtargetFabric=0.169.4+26.4 -PtargetLitematica=0.30.0 -PtargetMalilib=0.31.0
+          cp build/libs/litematica-bannercraft-26.4-$version+26.4.jar "out/litematica-bannercraft-$version+26.4.jar"
+          ./gradlew build --no-daemon -PtargetMc=26.2 -PtargetFabric=0.161.2+26.2 -PtargetLitematica=0.28.9 -PtargetMalilib=0.29.7
+          cp build/libs/litematica-bannercraft-26.2-$version+26.2.jar "out/litematica-bannercraft-$version+26.2.jar"
+          ./gradlew build --no-daemon -PtargetMc=26.1 -PtargetFabric=0.155.3+26.1.2 -PtargetLitematica=0.27.15 -PtargetLitematicaMc=26.1.2 -PtargetMalilib=0.28.13 -PtargetMalilibMc=26.1.2
+          cp build/libs/litematica-bannercraft-26.1-$version+26.1.jar "out/litematica-bannercraft-$version+26.1.jar"
+          ls -l out
+
+      - name: Upload 26.x jars
+        uses: actions/upload-artifact@v4
+        with:
+          name: jars-main
+          path: out/*.jar
+          if-no-files-found: error
+
+  build-1-21-11:
+    name: build 1.21.11 jar
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout mc-1.21.11
+        uses: actions/checkout@v4
+        with:
+          ref: mc-1.21.11
+
+      - name: Validate Gradle wrapper
+        uses: gradle/actions/wrapper-validation@v4
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build
+        run: |
+          set -e
+          chmod +x gradlew
+          version=$(grep '^mod_version=' gradle.properties | cut -d= -f2)
+          mkdir -p out
+          ./gradlew build --no-daemon
+          cp build/libs/litematica-bannercraft-$version+1.21.11.jar "out/litematica-bannercraft-$version+1.21.11.jar"
+          ls -l out
+
+      - name: Upload 1.21.11 jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: jars-1.21.11
+          path: out/*.jar
+          if-no-files-found: error
+
+  build-1-21-1:
+    name: build 1.21.1 jar
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout mc-1.21.1
+        uses: actions/checkout@v4
+        with:
+          ref: mc-1.21.1
+
+      - name: Validate Gradle wrapper
+        uses: gradle/actions/wrapper-validation@v4
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build
+        run: |
+          set -e
+          chmod +x gradlew
+          version=$(grep '^mod_version=' gradle.properties | cut -d= -f2)
+          mkdir -p out
+          ./gradlew build --no-daemon
+          cp build/libs/litematica-bannercraft-$version+1.21.1.jar "out/litematica-bannercraft-$version+1.21.1.jar"
+          ls -l out
+
+      - name: Upload 1.21.1 jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: jars-1.21.1
+          path: out/*.jar
+          if-no-files-found: error
+
+  publish:
+    name: publish GitHub release
+    runs-on: ubuntu-latest
+    needs: [build-main, build-1-21-11, build-1-21-1]
+    steps:
+      - name: Checkout main (release notes / license)
+        uses: actions/checkout@v4
+
+      - name: Resolve tag and version
+        id: meta
+        run: |
+          set -e
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            tag="${{ inputs.tag }}"
+          else
+            tag="${GITHUB_REF_NAME}"
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+
+      - name: Assemble release assets
+        run: |
+          set -e
+          version="${{ steps.meta.outputs.version }}"
+          cp LICENSE out/
+          cp THIRD-PARTY-NOTICES.md out/
+          notes="docs/RELEASE_NOTES-v${version}.md"
+          if [ -f "$notes" ]; then cp "$notes" out/RELEASE_NOTES.md; fi
+          ( cd out && sha256sum *.jar > SHA256SUMS.txt )
+          ( cd out && zip -q "litematica-bannercraft-${version}.zip" ./*.jar LICENSE THIRD-PARTY-NOTICES.md RELEASE_NOTES.md SHA256SUMS.txt 2>/dev/null || true )
+          ls -l out
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          tag="${{ steps.meta.outputs.tag }}"
+          version="${{ steps.meta.outputs.version }}"
+          notes="docs/RELEASE_NOTES-v${version}.md"
+          args=(--title "Litematica BannerCraft ${version}" --generate-notes)
+          if [ -f "$notes" ]; then args=(--title "Litematica BannerCraft ${version}" --notes-file "$notes"); fi
+          gh release create "$tag" \
+            out/litematica-bannercraft-${version}+26.1.jar \
+            out/litematica-bannercraft-${version}+26.2.jar \
+            out/litematica-bannercraft-${version}+26.3.jar \
+            out/litematica-bannercraft-${version}+26.4.jar \
+            out/litematica-bannercraft-${version}+1.21.11.jar \
+            out/litematica-bannercraft-${version}+1.21.1.jar \
+            out/litematica-bannercraft-${version}.zip \
+            out/SHA256SUMS.txt \
+            out/LICENSE \
+            out/THIRD-PARTY-NOTICES.md \
+            "${args[@]}"

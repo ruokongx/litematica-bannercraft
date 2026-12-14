@@ -1,7 +1,7 @@
 package dev.ruokong.bannercraft.runtime;
 
 import dev.ruokong.bannercraft.config.BannercraftConfig;
-import fi.dy.masa.malilib.config.options.ConfigHotkey;
+import fi.dy.masa.malilib.hotkeys.IHotkey;
 import fi.dy.masa.malilib.hotkeys.IKeybindManager;
 import fi.dy.masa.malilib.hotkeys.IKeybindProvider;
 
@@ -14,7 +14,7 @@ public final class BannercraftKeybindProvider implements IKeybindProvider {
 
     @Override
     public void addKeysToMap(IKeybindManager manager) {
-        for (ConfigHotkey hotkey : BannercraftConfig.HOTKEYS) {
+        for (IHotkey hotkey : BannercraftConfig.HOTKEYS) {
             manager.addKeybindToMap(hotkey.getKeybind());
         }
     }

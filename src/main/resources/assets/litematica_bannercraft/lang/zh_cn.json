@@ -7,19 +7,18 @@
   "litematica_bannercraft.gui.tab.hotkeys": "热键",
   "litematica_bannercraft.gui.button.open_config": "织补设置",
   "litematica_bannercraft.hotkeys.category": "织补 (Litematica BannerCraft)",
-
-  "litematica_bannercraft.config.prettyName.enabled": "启用",
-  "litematica_bannercraft.config.name.enabled": "启用",
-  "litematica_bannercraft.config.comment.enabled": "总开关：关闭后不再扫描投影、不显示 HUD。",
+  "litematica_bannercraft.config.prettyName.enabled": "是否开启",
+  "litematica_bannercraft.config.name.enabled": "是否开启",
+  "litematica_bannercraft.config.comment.enabled": "总开关：关闭后不扫描、不合成、不拦截、不追加材料；右侧按钮可绑定开关快捷键。",
   "litematica_bannercraft.config.prettyName.scanInterval": "扫描间隔（秒）",
   "litematica_bannercraft.config.name.scanInterval": "扫描间隔（秒）",
   "litematica_bannercraft.config.comment.scanInterval": "重新扫描投影的间隔（秒）。放置/移动投影会自动触发重扫。",
   "litematica_bannercraft.config.prettyName.debugLog": "调试日志",
   "litematica_bannercraft.config.name.debugLog": "调试日志",
   "litematica_bannercraft.config.comment.debugLog": "在日志里输出每次扫描/核验的调试信息（排查投影读取问题用）。",
-  "litematica_bannercraft.config.prettyName.hudEnabled": "启用 HUD",
-  "litematica_bannercraft.config.name.hudEnabled": "启用 HUD",
-  "litematica_bannercraft.config.comment.hudEnabled": "在 Litematica 的 info HUD 上显示缺旗与材料信息。",
+  "litematica_bannercraft.config.prettyName.hudEnabled": "是否显示 HUD",
+  "litematica_bannercraft.config.name.hudEnabled": "是否显示 HUD",
+  "litematica_bannercraft.config.comment.hudEnabled": "在 Litematica 的 info HUD 上显示缺旗与材料信息；右侧按钮可绑定 HUD 开关快捷键。",
   "litematica_bannercraft.config.prettyName.hudMaxDesigns": "HUD 设计数上限",
   "litematica_bannercraft.config.name.hudMaxDesigns": "HUD 设计数上限",
   "litematica_bannercraft.config.comment.hudMaxDesigns": "HUD 最多列出多少种缺旗设计（0 = 只显示汇总）。",
@@ -53,7 +52,6 @@
   "litematica_bannercraft.config.prettyName.toggleHud": "开关 HUD",
   "litematica_bannercraft.config.name.toggleHud": "开关 HUD",
   "litematica_bannercraft.config.comment.toggleHud": "开关缺旗 HUD。",
-
   "litematica_bannercraft.hud.title": "§6[织补] ",
   "litematica_bannercraft.hud.required": "§f需 %s 面",
   "litematica_bannercraft.hud.placed": "§7 已放 §a%s",
@@ -68,18 +66,14 @@
   "litematica_bannercraft.hud.material_entry": "§f%s§7×§f%s",
   "litematica_bannercraft.hud.material_pattern": "§f%s",
   "litematica_bannercraft.hud.ellipsis": "§7…",
-
   "litematica_bannercraft.message.rescan_requested": "§6[织补] §f已请求重扫投影",
   "litematica_bannercraft.message.hud_on": "§6[织补] §fHUD §a开",
   "litematica_bannercraft.message.hud_off": "§6[织补] §fHUD §c关",
-
   "litematica_bannercraft.material.blank_banner": "%s底空白旗",
   "litematica_bannercraft.material.dye": "%s染料",
   "litematica_bannercraft.material.pattern_item": "%s图案",
-
   "litematica_bannercraft.design.base": "%s底",
   "litematica_bannercraft.design.layer": "%s%s",
-
   "litematica_bannercraft.color.unknown": "未知色",
   "litematica_bannercraft.color.white": "白",
   "litematica_bannercraft.color.orange": "橙",
@@ -97,7 +91,6 @@
   "litematica_bannercraft.color.green": "绿",
   "litematica_bannercraft.color.red": "红",
   "litematica_bannercraft.color.black": "黑",
-
   "litematica_bannercraft.pattern.empty": "空",
   "litematica_bannercraft.pattern.legacy": "旧版图案",
   "litematica_bannercraft.pattern.stripe_bottom": "底纹",
@@ -142,7 +135,6 @@
   "litematica_bannercraft.pattern.piglin": "猪灵",
   "litematica_bannercraft.pattern.flow": "流纹",
   "litematica_bannercraft.pattern.guster": "旋风",
-
   "litematica_bannercraft.config.prettyName.craftClickInterval": "合成点击间隔（tick）",
   "litematica_bannercraft.config.name.craftClickInterval": "合成点击间隔（tick）",
   "litematica_bannercraft.config.comment.craftClickInterval": "合成时相邻两次槽位点击的间隔（tick）。默认保守，避免发包过快。",
@@ -189,7 +181,6 @@
   "litematica_bannercraft.config.prettyName.startCrafting": "开始/停止合成",
   "litematica_bannercraft.config.name.startCrafting": "开始/停止合成",
   "litematica_bannercraft.config.comment.startCrafting": "按当前缺旗清单开始后台合成（需要附近有织布机）。运行中再按一次 = 停止。",
-
   "litematica_bannercraft.craft.started": "§6[织补] §f开始后台合成 %s 面旗 §7（库存已抵扣 %s 面）",
   "litematica_bannercraft.craft.started_partial": "§6[织补] §f开始后台合成 %s 面旗 §7（库存已抵扣 %s 面；当前材料够完整合成 %s 面，其余织到时停下等补料）",
   "litematica_bannercraft.craft.progress": "§6[织补] §e合成中：§f%s§7/§f%s §7面 · %s §7· 第 §f%s§7/§f%s 层",
@@ -216,5 +207,24 @@
   "litematica_bannercraft.craft.resumed": "§6[织补] §f继续上次未完成的合成：%s",
   "litematica_bannercraft.craft.resume_hint": " §7（再按一次开始键继续）",
   "litematica_bannercraft.craft.dropped": "§6[织补] §e背包已满，成品已丢在脚下",
-
-  "litematica_bannercraft.intercept.blocked": "§6[织补] §c已拦下放错的旗（此格需要：%s）"}
+  "litematica_bannercraft.intercept.blocked": "§6[织补] §c已拦下放错的旗（此格需要：%s）",
+  "litematica_bannercraft.config.prettyName.toggleMod": "总开关",
+  "litematica_bannercraft.config.name.toggleMod": "总开关",
+  "litematica_bannercraft.config.comment.toggleMod": "启用/关闭织补（关闭后不扫描、不合成、不拦截）。",
+  "litematica_bannercraft.message.mod_on": "§6[织补] §a已启用",
+  "litematica_bannercraft.message.mod_off": "§6[织补] §c已关闭",
+  "litematica_bannercraft.message.disabled_hint": "§6[织补] §c当前已关闭，按 K 开启",
+  "litematica_bannercraft.config.prettyName.preloadHotbarBanners": "自动预置快捷栏",
+  "litematica_bannercraft.config.name.preloadHotbarBanners": "自动预置快捷栏",
+  "litematica_bannercraft.config.comment.preloadHotbarBanners": "把背包里的正确图案旗提前放到快捷栏，减少打印机抢空白旗。",
+  "litematica_bannercraft.config.prettyName.preloadHotbarSlots": "预置槽位",
+  "litematica_bannercraft.config.name.preloadHotbarSlots": "预置槽位",
+  "litematica_bannercraft.config.comment.preloadHotbarSlots": "1-9 的快捷栏槽位，逗号分隔；默认 7,8,9，避开打印机常用槽/当前手持槽。",
+  "litematica_bannercraft.config.prettyName.preloadOnlyEmpty": "只用空槽",
+  "litematica_bannercraft.config.name.preloadOnlyEmpty": "只用空槽",
+  "litematica_bannercraft.config.comment.preloadOnlyEmpty": "开启时不会挤掉玩家已有工具/物品；关闭也只替换快捷栏里的旗帜。",
+  "litematica_bannercraft.config.prettyName.preloadInterval": "预置间隔",
+  "litematica_bannercraft.config.name.preloadInterval": "预置间隔",
+  "litematica_bannercraft.config.comment.preloadInterval": "预置检查间隔（tick）。",
+  "litematica_bannercraft.message.config_open_failed": "§6[织补] §c设置界面被打印机 Mixin 冲突阻断，请移除/更新该打印机后再试"
+}

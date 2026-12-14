@@ -39,6 +39,9 @@ public abstract class MaterialCacheMixin {
             at = @At("HEAD"), cancellable = true, remap = false)
     private void bannercraft$requiredItemWithBannerPatterns(BlockState state, Level level, BlockPos pos,
                                                             CallbackInfoReturnable<ItemStack> cir) {
+        if (!dev.ruokong.bannercraft.config.BannercraftConfig.enabled()) {
+            return;
+        }
         if (level == null || pos == null || !(state.getBlock() instanceof AbstractBannerBlock)) {
             return;
         }
@@ -58,7 +61,9 @@ public abstract class MaterialCacheMixin {
             }
             // 投影世界方块实体不可用：用本模组的需求索引重建
             BannerDesign design = BannercraftState.get().requiredDesignAt(pos);
-            if (design != null && !design.layers().isEmpty()) {
+            if (design != null && !design.layers().isEmpty()
+                    && state.getBlock().asItem()
+                    == dev.ruokong.bannercraft.compat.ItemColorCompat.banner(design.baseColor())) {
                 ItemStack stack = buildStackFromDesign(design, level);
                 if (stack != null) {
                     cir.setReturnValue(stack);

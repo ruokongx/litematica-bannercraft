@@ -3,7 +3,7 @@
 > 给 Litematica 投影补上「织旗」的那一环：**读投影 → 算缺旗 → 后台织旗 → 守住放置关**。
 
 - **纯客户端** Fabric 模组，服务端无需安装
-- 支持 Minecraft **26.1 / 26.2 / 26.3**
+- 支持 Minecraft **26.1 / 26.2 / 26.3 / 26.4 / 1.21.11 / 1.21.1**
 - 许可证 **MIT**，欢迎 Fork / 二次开发
 - 本模组不做放置动作：交给打印机 / Easy Place / 手动
 
@@ -12,7 +12,8 @@
 - **HUD**：显示缺旗汇总、缺旗设计列表、需要材料；按像素宽度换行，缺旗处理完自动隐藏。
 - **后台合成**：自动找织布机、按缺旗清单逐层织旗；多层合成为一面、断点续合、缺料即停、背包满丢弃保底。
 - **放置拦截**：投影旗格放错旗时取消放置并提示；可自动换正确旗帜，兼容常见 Litematica Printer 社区版本。
-- **材料列表**：织补需要的染料/图案物品会追加进投影材料列表（含材料列表 HUD）。
+- **快捷栏预置**：把背包里的正确图案旗提前放到指定快捷栏槽（默认 7/8/9，可配置）。
+- **材料列表**：织补需要的染料/图案物品会追加进投影材料列表（含材料列表 HUD），图案物品显示具体名称。
 - **Easy Place 修复**：轻松放置会自动选择图案正确的旗帜。
 
 ## 下载 / 安装
@@ -21,16 +22,21 @@
 
 | MC | 本模组 jar | Litematica | MaLiLib | Fabric API |
 |---|---|---|---|---|
-| 26.1 / 26.1.1 / 26.1.2 | `litematica-bannercraft-0.1.0+26.1.jar` | 0.27.15 | 0.28.13 | 0.155.3+26.1.2 |
-| 26.2 | `litematica-bannercraft-0.1.0+26.2.jar` | 0.28.9 | 0.29.7 | 0.161.2+26.2 |
-| 26.3 | `litematica-bannercraft-0.1.0+26.3.jar` | 0.29.2 | 0.30.3 | 0.169.0+26.3 |
+| 26.1 / 26.1.1 / 26.1.2 | `litematica-bannercraft-0.2.0+26.1.jar` | 0.27.15 | 0.28.13 | 0.155.3+26.1.2 |
+| 26.2 | `litematica-bannercraft-0.2.0+26.2.jar` | 0.28.9 | 0.29.7 | 0.161.2+26.2 |
+| 26.3 | `litematica-bannercraft-0.2.0+26.3.jar` | 0.29.2 | 0.30.3 | 0.169.0+26.3 |
+| 26.4 | `litematica-bannercraft-0.2.0+26.4.jar` | 0.30.0 | 0.31.0 | 0.169.4+26.4 |
+| 1.21.11 | `litematica-bannercraft-0.2.0+1.21.11.jar` | 0.26.17 | 0.27.21 | 0.141.7+1.21.11 |
+| 1.21.1 | `litematica-bannercraft-0.2.0+1.21.1.jar` | 0.19.61 | 0.21.10 | 0.116.19+1.21.1 |
 
-客户端 `mods/` 放入：Fabric API、Litematica、MaLiLib、本模组对应版本的 jar。
+客户端 `mods/` 放入：Fabric API、Litematica、MaLiLib、本模组对应版本的 jar（用打印机时再加打印机模组）。
 
 ## 使用
 
 - `B` 打开织补设置，`G` 开始/停止后台合成（均可在设置里改键）。
+- 总开关 / HUD 开关是「是否开启 + 行内快捷键按钮」，可在设置里分配快捷键。
 - 加载含旗帜的投影后，HUD 会显示缺旗与材料；配置文件为 `config/litematica_bannercraft.json`。
+- 缺旗较少时可以直接开打印机；若打印机不支持旗帜或行为异常，可用 Easy Place 或手动放置。
 
 ## 构建
 
@@ -45,7 +51,7 @@
 .\gradlew.bat build "-PtargetMc=26.1" "-PtargetFabric=0.155.3+26.1.2" "-PtargetLitematica=0.27.15" "-PtargetLitematicaMc=26.1.2" "-PtargetMalilib=0.28.13" "-PtargetMalilibMc=26.1.2"
 ```
 
-需要 JDK 25（设置 `JAVA_HOME`）。发布打包：`.\scripts\package-release.ps1 -Version 0.1.0`。
+需要 JDK 25（设置 `JAVA_HOME`）。六版本发布打包：`.\scripts\build-all-versions.ps1 -Version 0.2.0`。
 
 ## 更多文档
 

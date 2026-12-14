@@ -104,6 +104,7 @@ public class LitematicaBannerCraft implements ClientModInitializer {
     private static void registerHotkeyActions() {
         try {
             BannercraftConfig.OPEN_CONFIG.getKeybind().setCallback((action, keybind) -> {
+                // 设置界面是元操作：总开关关掉后仍然允许 B 打开，方便重新开启。
                 GuiBase.openGui(new BannercraftConfigScreen(null));
                 return true;
             });
@@ -113,6 +114,9 @@ public class LitematicaBannerCraft implements ClientModInitializer {
 
         try {
             BannercraftConfig.RESCAN.getKeybind().setCallback((action, keybind) -> {
+                if (!BannercraftConfig.enabled()) {
+                    return true;
+                }
                 BannercraftState.get().requestScan();
                 InfoUtils.printActionbarMessage(StringUtils.translate("litematica_bannercraft.message.rescan_requested"));
                 return true;
@@ -122,19 +126,47 @@ public class LitematicaBannerCraft implements ClientModInitializer {
         }
 
         try {
-            BannercraftConfig.TOGGLE_HUD.getKeybind().setCallback((action, keybind) -> {
-                boolean enabled = !BannercraftConfig.HUD_ENABLED.getBooleanValue();
-                BannercraftConfig.HUD_ENABLED.setBooleanValue(enabled);
+            BannercraftConfig.HUD_ENABLED.getKeybind().setCallback((action, keybind) -> {
+                // 总开关关闭时，除总开关和 B 设置键外全部静默；HUD 热键也不能再绕过。
+                if (!BannercraftConfig.enabled()) {
+                    return true;
+                }
+                BannercraftConfig.HUD_ENABLED.toggleBooleanValue();
+                boolean on = BannercraftConfig.hudEnabled();
                 InfoUtils.printActionbarMessage(StringUtils.translate(
-                        enabled ? "litematica_bannercraft.message.hud_on" : "litematica_bannercraft.message.hud_off"));
+                        on ? "litematica_bannercraft.message.hud_on"
+                           : "litematica_bannercraft.message.hud_off"));
                 return true;
             });
         } catch (Throwable t) {
-            LOGGER.error("[织补] HUD 开关热键注册失败", t);
+            LOGGER.error("[织补] HUD 布尔热键注册失败", t);
+        }
+
+        try {
+            BannercraftConfig.ENABLED.getKeybind().setCallback((action, keybind) -> {
+                BannercraftConfig.ENABLED.toggleBooleanValue();
+                boolean nowEnabled = BannercraftConfig.enabled();
+                if (!nowEnabled) {
+                    dev.ruokong.bannercraft.craft.BannercraftCraftEngine.get().stop();
+                } else {
+                    BannercraftState.get().requestScan();
+                }
+                dev.ruokong.bannercraft.config.BannercraftConfigHandler.saveNow();
+                dev.ruokong.bannercraft.runtime.BannercraftMaterialList.refreshIfPresent();
+                InfoUtils.printActionbarMessage(StringUtils.translate(
+                        nowEnabled ? "litematica_bannercraft.message.mod_on"
+                                   : "litematica_bannercraft.message.mod_off"));
+                return true;
+            });
+        } catch (Throwable t) {
+            LOGGER.error("[织补] 总开关热键注册失败", t);
         }
 
         try {
             BannercraftConfig.START_CRAFT.getKeybind().setCallback((action, keybind) -> {
+                if (!BannercraftConfig.enabled()) {
+                    return true;
+                }
                 dev.ruokong.bannercraft.craft.BannercraftCraftEngine.get()
                         .toggle(BannercraftState.get().diff());
                 return true;

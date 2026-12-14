@@ -200,7 +200,8 @@ public final class BannerDiffCalculator {
                 Item patternItem = BannerPatternIndex.itemFor(layer.patternId());
                 if (patternItem != null) {
                     add(totals, names, patternItem,
-                            fi.dy.masa.malilib.util.StringUtils.translate("litematica_bannercraft.material.pattern_item",
+                            fi.dy.masa.malilib.util.StringUtils.translate(
+                                    "litematica_bannercraft.material.pattern_item",
                                     BannerNames.pattern(layer.patternId())), 1);
                 }
             }
@@ -226,8 +227,17 @@ public final class BannerDiffCalculator {
             MaterialListEntry entry = entries.get(i);
             int total = entry.getCountTotal();
             int available = entry.getCountAvailable();
-            String name = names.getOrDefault(order.get(i), "?");
-            out.add(new MaterialLine(name, entry.getStack(), total, available, Math.max(0, total - available)));
+            Item item = order.get(i);
+            String name = names.getOrDefault(item, "?");
+            ItemStack displayStack = entry.getStack();
+            // 1.21.1 的图案物品显示名统一是「Banner Pattern」，
+            // 只给展示用 stack 加具体图案名，避免影响可用数量统计的组件比较。
+            if (BannerPatternIndex.patternForItem(item) != null && !"?".equals(name)) {
+                displayStack = displayStack.copy();
+                displayStack.set(DataComponents.CUSTOM_NAME,
+                        net.minecraft.network.chat.Component.literal(name));
+            }
+            out.add(new MaterialLine(name, displayStack, total, available, Math.max(0, total - available)));
         }
         return out;
     }

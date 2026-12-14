@@ -17,6 +17,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - label: "26.4"
+            args: "-PtargetMc=26.4 -PtargetFabric=0.169.4+26.4 -PtargetLitematica=0.30.0 -PtargetMalilib=0.31.0"
           - label: "26.3"
             args: "-PtargetMc=26.3"
           - label: "26.2"

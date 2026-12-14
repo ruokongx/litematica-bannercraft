@@ -2,9 +2,12 @@ package dev.ruokong.bannercraft.config;
 
 import fi.dy.masa.malilib.config.IConfigBase;
 import fi.dy.masa.malilib.config.options.ConfigBoolean;
+import fi.dy.masa.malilib.config.options.ConfigBooleanHotkeyed;
 import fi.dy.masa.malilib.config.options.ConfigHotkey;
 import fi.dy.masa.malilib.config.options.ConfigInteger;
 import fi.dy.masa.malilib.config.options.ConfigOptionList;
+import fi.dy.masa.malilib.config.options.ConfigString;
+import fi.dy.masa.malilib.hotkeys.IHotkey;
 import dev.ruokong.bannercraft.runtime.PrinterMode;
 
 import java.util.List;
@@ -22,16 +25,17 @@ public final class BannercraftConfig {
     private static final String I18N_PREFIX = "litematica_bannercraft.config";
 
     // ---- 通用 ----
-    public static final ConfigBoolean ENABLED = new ConfigBoolean("enabled", true,
-            "总开关：关闭后不再扫描投影、不显示 HUD。").apply(I18N_PREFIX);
+    /** 总开关：与投影模组一致，布尔值 + 行内快捷键按钮。 */
+    public static final ConfigBooleanHotkeyed ENABLED = new ConfigBooleanHotkeyed("enabled", true, "",
+            "总开关：关闭后不扫描、不合成、不拦截、不追加材料；右侧按钮可绑定开关快捷键。").apply(I18N_PREFIX);
     public static final ConfigInteger SCAN_INTERVAL = new ConfigInteger("scanInterval", 5, 1, 60,
             "重新扫描投影的间隔（秒）。放置/移动投影会自动触发重扫。").apply(I18N_PREFIX);
     public static final ConfigBoolean DEBUG = new ConfigBoolean("debugLog", false,
             "在日志里输出每次扫描/核验的调试信息（排查投影读取问题用）。").apply(I18N_PREFIX);
 
     // ---- HUD ----
-    public static final ConfigBoolean HUD_ENABLED = new ConfigBoolean("hudEnabled", true,
-            "在 Litematica 的 info HUD 上显示缺旗与材料信息。").apply(I18N_PREFIX);
+    public static final ConfigBooleanHotkeyed HUD_ENABLED = new ConfigBooleanHotkeyed("hudEnabled", true, "",
+            "在 Litematica 的 info HUD 上显示缺旗与材料信息；右侧按钮可绑定 HUD 开关快捷键。").apply(I18N_PREFIX);
     public static final ConfigInteger HUD_MAX_DESIGNS = new ConfigInteger("hudMaxDesigns", 5, 0, 20,
             "HUD 最多列出多少种缺旗设计（0 = 只显示汇总）。").apply(I18N_PREFIX);
     public static final ConfigBoolean HUD_SHOW_DESIGNS = new ConfigBoolean("hudShowDesigns", true,
@@ -73,6 +77,16 @@ public final class BannercraftConfig {
     public static final ConfigBoolean ASSIST_HOTBAR_ONLY = new ConfigBoolean("assistHotbarOnly", false,
             "自动换正确旗帜时只在快捷栏内切换，不从背包搬物品（部分打印机对背包改动敏感时打开）。").apply(I18N_PREFIX);
 
+    /** 快捷栏预置：把背包里的正确图案旗提前放到打印机不用的快捷栏槽。 */
+    public static final ConfigBoolean PRELOAD_HOTBAR_BANNERS = new ConfigBoolean("preloadHotbarBanners", true,
+            "自动把背包里设计正确的图案旗预置到快捷栏，减少打印机反复切空白旗；不会动打印机/玩家常用槽位。").apply(I18N_PREFIX);
+    public static final ConfigString PRELOAD_HOTBAR_SLOTS = new ConfigString("preloadHotbarSlots", "7,8,9",
+            "预置使用的快捷栏槽位（1-9，逗号分隔；默认最后 3 格，避开打印机常用槽和当前手持槽）。").apply(I18N_PREFIX);
+    public static final ConfigBoolean PRELOAD_ONLY_EMPTY = new ConfigBoolean("preloadOnlyEmpty", true,
+            "只使用空的快捷栏槽；开启时不会挤掉玩家已有的工具/物品。").apply(I18N_PREFIX);
+    public static final ConfigInteger PRELOAD_INTERVAL = new ConfigInteger("preloadInterval", 10, 1, 100,
+            "快捷栏预置检查间隔（tick）。").apply(I18N_PREFIX);
+
     // ---- 打印机适配（自动按版本识别分支；选项自动设为该版本推荐值，可手动改，换打印机后自动重置） ----
     public static final ConfigOptionList PRINTER_STRATEGY = new ConfigOptionList("printerStrategy",
             PrinterMode.ASSIST, "打印机适配策略：识别到打印机后自动设为该版本的推荐值（当前各分支推荐「拦截 + 换手」），也可以手动改成别的；换上其它版本打印机会自动重置为新版本推荐值。").apply(I18N_PREFIX);
@@ -89,8 +103,6 @@ public final class BannercraftConfig {
     // 重扫 / HUD 开关默认不绑定，避免与常见模组热键冲突（需要的人可在设置里自己绑）
     public static final ConfigHotkey RESCAN = new ConfigHotkey("rescanSchematic", "",
             "立即重扫投影并刷新缺旗清单（默认不绑定）。").apply(I18N_PREFIX);
-    public static final ConfigHotkey TOGGLE_HUD = new ConfigHotkey("toggleHud", "",
-            "开关缺旗 HUD（默认不绑定）。").apply(I18N_PREFIX);
     public static final ConfigHotkey START_CRAFT = new ConfigHotkey("startCrafting", "G",
             "按当前缺旗清单开始后台合成（需要附近有织布机）。运行中再按一次 = 停止合成。").apply(I18N_PREFIX);
 
@@ -130,9 +142,13 @@ public final class BannercraftConfig {
             INTERCEPT_COOLDOWN,
             INTERCEPT_NOTIFY,
             INTERCEPT_MANUAL,
+            PRINTER_STRATEGY,
             ASSIST_BANNER_SWITCH,
             ASSIST_HOTBAR_ONLY,
-            PRINTER_STRATEGY
+            PRELOAD_HOTBAR_BANNERS,
+            PRELOAD_HOTBAR_SLOTS,
+            PRELOAD_ONLY_EMPTY,
+            PRELOAD_INTERVAL
     );
 
     /** 表单里显示的普通选项（顺序即配置文件里的顺序）。 */
@@ -159,16 +175,22 @@ public final class BannercraftConfig {
             INTERCEPT_COOLDOWN,
             INTERCEPT_NOTIFY,
             INTERCEPT_MANUAL,
+            PRINTER_STRATEGY,
             ASSIST_BANNER_SWITCH,
             ASSIST_HOTBAR_ONLY,
-            PRINTER_STRATEGY
+            PRELOAD_HOTBAR_BANNERS,
+            PRELOAD_HOTBAR_SLOTS,
+            PRELOAD_ONLY_EMPTY,
+            PRELOAD_INTERVAL
     );
 
-    public static final List<ConfigHotkey> HOTKEYS = List.of(
+    /** 热键注册列表；总开关/HUD 是布尔热键，和投影模组一样显示在对应选项行内。 */
+    public static final List<IHotkey> HOTKEYS = List.of(
+            ENABLED,
+            HUD_ENABLED,
             OPEN_CONFIG,
             START_CRAFT,
-            RESCAN,
-            TOGGLE_HUD
+            RESCAN
     );
 
     public static boolean enabled() {

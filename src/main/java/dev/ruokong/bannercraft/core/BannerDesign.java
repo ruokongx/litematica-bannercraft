@@ -55,8 +55,10 @@ public record BannerDesign(DyeColor baseColor, List<BannerLayer> layers) {
                     data = components;
                 }
             }
-            if (data.containsLenient("patterns")) {
-                ListData list = data.getList("patterns");
+            String patternsKey = data.containsLenient("patterns") ? "patterns"
+                    : (data.containsLenient("Patterns") ? "Patterns" : null);
+            if (patternsKey != null) {
+                ListData list = data.getList(patternsKey);
                 int size = list.size();
                 for (int i = 0; i < size; i++) {
                     BaseData raw = list.get(i);

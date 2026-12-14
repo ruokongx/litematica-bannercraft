@@ -63,6 +63,14 @@ public final class PrinterCompat {
         try {
             var container = FabricLoader.getInstance().getModContainer(MOD_ID);
             if (container.isEmpty()) {
+                // 26.4+ 的原版 Printer 改用下划线 mod id
+                container = FabricLoader.getInstance().getModContainer("litematica_printer");
+            }
+            if (container.isEmpty()) {
+                // HANA multi-version wrapper
+                container = FabricLoader.getInstance().getModContainer("litematica-printer-wrapper");
+            }
+            if (container.isEmpty()) {
                 fork = Fork.NONE;
                 LitematicaBannerCraft.LOGGER.info("[织补] 未检测到打印机模组");
                 return;
@@ -113,6 +121,11 @@ public final class PrinterCompat {
     }
 
     /** 每个分支的推荐策略（当前都推荐「拦截 + 换手」；以后发现差异再单独调）。 */
+    /** 二改(zhaixianyu) 的 switchToItems 扫描背包时取“最后一个同物品槽”。 */
+    public static boolean prefersLastMatchingItem() {
+        return fork == Fork.ZHAIXIANYU;
+    }
+
     public static PrinterMode recommendedMode(Fork detected) {
         return switch (detected) {
             case ORIGINAL -> PrinterMode.ASSIST;

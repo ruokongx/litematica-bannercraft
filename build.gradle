@@ -16,6 +16,12 @@ def versionSuffix = targetMc == project.minecraft_version ? '' : "+${targetMc}"
 version = project.mod_version + versionSuffix
 group = project.maven_group
 
+// 版本差异代码目录：MaLiLib 按钮回调 API 在 26.4 由无返回值改为返回 boolean。
+def versionSourceDir = targetMc.startsWith("26.4")
+        ? "src/targets/26.4/java"
+        : "src/targets/legacy/java"
+sourceSets.main.java.srcDir(versionSourceDir)
+
 base {
     archivesName = targetMc == project.minecraft_version
             ? project.archives_base_name
@@ -100,6 +106,10 @@ processResources {
         case "26.2":
             litematicaDep = ">=0.28.9 <0.29.0-"
             malilibDep = ">=0.29.7 <0.30.0-"
+            break
+        case "26.4":
+            litematicaDep = ">=0.30.0 <0.31.0-"
+            malilibDep = ">=0.31.0 <0.32.0-"
             break
         default:
             litematicaDep = ">=0.29.2 <0.30.0-"
