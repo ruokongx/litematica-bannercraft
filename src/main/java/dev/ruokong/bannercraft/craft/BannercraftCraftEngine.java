@@ -59,7 +59,7 @@ import java.util.Map;
 public final class BannercraftCraftEngine {
     private static final BannercraftCraftEngine INSTANCE = new BannercraftCraftEngine();
     private static final int LOOM_SEARCH_RADIUS = 4;
-    private static final int MAX_SYNC_RETRIES = 40;
+    private static final int MAX_SYNC_RETRIES = 120;
     private static final int MAX_LOOM_DISTANCE_SQ = 25;
 
     public static BannercraftCraftEngine get() {
@@ -607,6 +607,10 @@ public final class BannercraftCraftEngine {
     // ------------------------------------------------------------------
 
     private void prepBanner(LocalPlayer player, LoomMenu menu, BannerDesign design) {
+        if (!menu.getCarried().isEmpty()) {
+            storeCarried(menu);
+            return;
+        }
         BannerDesign expectedInput = expectedDesign(design, layerIndex);
         Slot bannerSlot = menu.getBannerSlot();
         if (bannerSlot.hasItem()) {
@@ -632,6 +636,10 @@ public final class BannercraftCraftEngine {
     }
 
     private void prepDye(LocalPlayer player, LoomMenu menu, BannerLayer layer) {
+        if (!menu.getCarried().isEmpty()) {
+            storeCarried(menu);
+            return;
+        }
         Item dyeItem = dev.ruokong.bannercraft.compat.ItemColorCompat.dye(layer.color());
         Slot dyeSlot = menu.getDyeSlot();
         if (dyeSlot.hasItem()) {
@@ -657,6 +665,10 @@ public final class BannercraftCraftEngine {
     }
 
     private void prepPattern(LocalPlayer player, LoomMenu menu, BannerLayer layer) {
+        if (!menu.getCarried().isEmpty()) {
+            storeCarried(menu);
+            return;
+        }
         Item patternItem = BannerPatternIndex.itemFor(layer.patternId());
         if (patternItem == null) {
             if (BannerPatternIndex.isUncraftablePattern(layer.patternId())) {
@@ -692,6 +704,10 @@ public final class BannercraftCraftEngine {
     }
 
     private void selectPattern(Minecraft mc, LoomMenu menu, BannerDesign design, BannerLayer layer) {
+        if (!menu.getCarried().isEmpty()) {
+            storeCarried(menu);
+            return;
+        }
         if (!slotHasDesign(menu.getBannerSlot(), expectedDesign(design, layerIndex))) {
             step = Step.PREP_BANNER;
             actionCooldown = 1;
@@ -705,7 +721,7 @@ public final class BannercraftCraftEngine {
         int targetIndex = patternIndex(menu, layer.patternId());
         if (targetIndex < 0) {
             if (++missingRetries > MAX_SYNC_RETRIES) {
-                abortWithMessage(StringUtils.translate("litematica_bannercraft.craft.sync_timeout"), true);
+                syncTimeout("selectPattern");
             } else {
                 actionCooldown = 2;
             }
@@ -722,10 +738,14 @@ public final class BannercraftCraftEngine {
     }
 
     private void takeResult(LoomMenu menu, BannerDesign design) {
+        if (!menu.getCarried().isEmpty()) {
+            storeCarried(menu);
+            return;
+        }
         Slot resultSlot = menu.getResultSlot();
         if (resultSlot.getItem().isEmpty()) {
             if (++missingRetries > MAX_SYNC_RETRIES) {
-                abortWithMessage(StringUtils.translate("litematica_bannercraft.craft.sync_timeout"), true);
+                syncTimeout("takeResult");
             } else {
                 actionCooldown = 2;
             }
@@ -755,7 +775,7 @@ public final class BannercraftCraftEngine {
     private void storeResult(LoomMenu menu, BannerDesign design) {
         if (menu.getCarried().isEmpty()) {
             if (++missingRetries > MAX_SYNC_RETRIES) {
-                abortWithMessage(StringUtils.translate("litematica_bannercraft.craft.sync_timeout"), true);
+                syncTimeout("storeResult");
             } else {
                 actionCooldown = 2;
             }
@@ -788,11 +808,7 @@ public final class BannercraftCraftEngine {
 
     private void nextLayer(LoomMenu menu, BannerDesign design) {
         if (!menu.getCarried().isEmpty()) {
-            if (++missingRetries > MAX_SYNC_RETRIES) {
-                abortWithMessage(StringUtils.translate("litematica_bannercraft.craft.sync_timeout"), true);
-            } else {
-                actionCooldown = 2;
-            }
+            storeCarried(menu);
             return;
         }
         missingRetries = 0;
@@ -836,6 +852,12 @@ public final class BannercraftCraftEngine {
         if (done > 0) {
             message(StringUtils.translate("litematica_bannercraft.craft.done", done));
         }
+    }
+
+    /** 同步等待超时：日志带上具体步骤，避免只看到“容器同步超时”却不知道卡在哪。 */
+    private void syncTimeout(String where) {
+        LitematicaBannerCraft.LOGGER.warn("[织补][craft] 容器同步超时: {}", where);
+        abortWithMessage(StringUtils.translate("litematica_bannercraft.craft.sync_timeout"), true);
     }
 
     private void abortWithMessage(String text, boolean keepResume) {
@@ -924,7 +946,7 @@ public final class BannercraftCraftEngine {
             return;
         }
         if (++missingRetries > MAX_SYNC_RETRIES) {
-            abortWithMessage(StringUtils.translate("litematica_bannercraft.craft.sync_timeout"), true);
+            syncTimeout("retryOrAbort");
             return;
         }
         actionCooldown = 2;
@@ -936,7 +958,7 @@ public final class BannercraftCraftEngine {
             return;
         }
         if (++missingRetries > MAX_SYNC_RETRIES) {
-            abortWithMessage(StringUtils.translate("litematica_bannercraft.craft.sync_timeout"), true);
+            syncTimeout("retryOrAbortDesign");
             return;
         }
         actionCooldown = 2;
