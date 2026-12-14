@@ -24,12 +24,12 @@
 
 | MC | 本模组 jar | Litematica | MaLiLib | Fabric API |
 |---|---|---|---|---|
-| 26.1 / 26.1.1 / 26.1.2 | `litematica-bannercraft-0.2.1+26.1.jar` | 0.27.15 | 0.28.13 | 0.155.3+26.1.2 |
-| 26.2 | `litematica-bannercraft-0.2.1+26.2.jar` | 0.28.9 | 0.29.7 | 0.161.2+26.2 |
-| 26.3 | `litematica-bannercraft-0.2.1+26.3.jar` | 0.29.2 | 0.30.3 | 0.169.0+26.3 |
-| 26.4 | `litematica-bannercraft-0.2.1+26.4.jar` | 0.30.0 | 0.31.0 | 0.169.4+26.4 |
-| 1.21.11 | `litematica-bannercraft-0.2.1+1.21.11.jar` | 0.26.17 | 0.27.21 | 0.141.7+1.21.11 |
-| 1.21.1 | `litematica-bannercraft-0.2.1+1.21.1.jar` | 0.19.61 | 0.21.10 | 0.116.19+1.21.1 |
+| 26.1 / 26.1.1 / 26.1.2 | `litematica-bannercraft-0.2.2+26.1.jar` | 0.27.15 | 0.28.13 | 0.155.3+26.1.2 |
+| 26.2 | `litematica-bannercraft-0.2.2+26.2.jar` | 0.28.9 | 0.29.7 | 0.161.2+26.2 |
+| 26.3 | `litematica-bannercraft-0.2.2+26.3.jar` | 0.29.2 | 0.30.3 | 0.169.0+26.3 |
+| 26.4 | `litematica-bannercraft-0.2.2+26.4.jar` | 0.30.0 | 0.31.0 | 0.169.4+26.4 |
+| 1.21.11 | `litematica-bannercraft-0.2.2+1.21.11.jar` | 0.26.17 | 0.27.21 | 0.141.7+1.21.11 |
+| 1.21.1 | `litematica-bannercraft-0.2.2+1.21.1.jar` | 0.19.61 | 0.21.10 | 0.116.19+1.21.1 |
 
 客户端 `mods/` 放入：Fabric API、Litematica、MaLiLib、本模组对应版本的 jar（用打印机时再加打印机模组）。
 
@@ -61,7 +61,7 @@
 .\gradlew.bat build "-PtargetMc=26.1" "-PtargetFabric=0.155.3+26.1.2" "-PtargetLitematica=0.27.15" "-PtargetLitematicaMc=26.1.2" "-PtargetMalilib=0.28.13" "-PtargetMalilibMc=26.1.2"
 ```
 
-需要 JDK 25（设置 `JAVA_HOME`）。六版本发布打包：`.\scripts\build-all-versions.ps1 -Version 0.2.1`。
+需要 JDK 25（设置 `JAVA_HOME`）。六版本发布打包：`.\scripts\build-all-versions.ps1 -Version 0.2.2`。
 
 ## 更多文档
 
