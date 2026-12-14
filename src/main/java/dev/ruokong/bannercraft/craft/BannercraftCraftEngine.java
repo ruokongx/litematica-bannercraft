@@ -60,6 +60,7 @@ public final class BannercraftCraftEngine {
     private static final BannercraftCraftEngine INSTANCE = new BannercraftCraftEngine();
     private static final int LOOM_SEARCH_RADIUS = 4;
     private static final int MIN_SYNC_RETRIES = 40;
+    private static final int SYNC_RECOVER_RETRIES = 20;
     private static final int MAX_LOOM_DISTANCE_SQ = 25;
 
     public static BannercraftCraftEngine get() {
@@ -661,7 +662,7 @@ public final class BannercraftCraftEngine {
         if (targetIndex < 0) {
             if (++missingRetries > maxSyncRetries()) {
                 syncTimeout("selectPattern");
-            } else {
+            } else if (!recoverSyncWait("selectPattern")) {
                 actionCooldown = 2;
             }
             return;
@@ -685,7 +686,7 @@ public final class BannercraftCraftEngine {
         if (resultSlot.getItem().isEmpty()) {
             if (++missingRetries > maxSyncRetries()) {
                 syncTimeout("takeResult");
-            } else {
+            } else if (!recoverSyncWait("takeResult")) {
                 actionCooldown = 2;
             }
             return;
@@ -715,7 +716,7 @@ public final class BannercraftCraftEngine {
         if (menu.getCarried().isEmpty()) {
             if (++missingRetries > maxSyncRetries()) {
                 syncTimeout("storeResult");
-            } else {
+            } else if (!recoverSyncWait("storeResult")) {
                 actionCooldown = 2;
             }
             return;
@@ -797,6 +798,36 @@ public final class BannercraftCraftEngine {
     private int maxSyncRetries() {
         int seconds = BannercraftConfig.CRAFT_SYNC_TIMEOUT.getIntegerValue();
         return Math.max(MIN_SYNC_RETRIES, seconds * 7);
+    }
+
+    /**
+     * 同步等待卡住时先重置当前步骤，而不是让玩家看到“停住”一直等到总超时。
+     * 重置后重新准备/选择/取结果，通常能跨过容器数据晚一拍的情况。
+     */
+    private boolean recoverSyncWait(String where) {
+        if (missingRetries < SYNC_RECOVER_RETRIES) {
+            if (missingRetries == 10) {
+                message(StringUtils.translate("litematica_bannercraft.craft.sync_waiting", where));
+            }
+            return false;
+        }
+        // 不能把 missingRetries 清零，否则总超时永远不会到，真卡死时会无限循环。
+        if (missingRetries % SYNC_RECOVER_RETRIES != 0) {
+            return false;
+        }
+        LitematicaBannerCraft.LOGGER.info("[织补][craft] 同步卡住，重置步骤: {} (step={})", where, step);
+        switch (step) {
+            case SELECT_PATTERN -> step = Step.PREP_PATTERN;
+            case TAKE_RESULT -> step = Step.SELECT_PATTERN;
+            case STORE_RESULT -> step = Step.TAKE_RESULT;
+            default -> {
+                if (currentJob != null) {
+                    step = Step.PREP_BANNER;
+                }
+            }
+        }
+        actionCooldown = clickInterval();
+        return true;
     }
 
     /** 同步等待超时：日志带上具体步骤，避免只看到“容器同步超时”却不知道卡在哪。 */
@@ -894,7 +925,9 @@ public final class BannercraftCraftEngine {
             syncTimeout("retryOrAbort");
             return;
         }
-        actionCooldown = 2;
+        if (!recoverSyncWait("retryOrAbort")) {
+            actionCooldown = 2;
+        }
     }
 
     private void retryOrAbortDesign(LocalPlayer player, BannerDesign design) {
@@ -906,7 +939,9 @@ public final class BannercraftCraftEngine {
             syncTimeout("retryOrAbortDesign");
             return;
         }
-        actionCooldown = 2;
+        if (!recoverSyncWait("retryOrAbortDesign")) {
+            actionCooldown = 2;
+        }
     }
 
     /** 在背包里找这面旗目前已经织到第几层（用于断点续合/半成品续织）。 */

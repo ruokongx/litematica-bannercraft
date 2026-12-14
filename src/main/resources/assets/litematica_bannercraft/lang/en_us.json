@@ -229,5 +229,6 @@
   "litematica_bannercraft.message.config_open_failed": "§6[BannerCraft] §cConfig screen blocked by an incompatible printer Mixin; remove/update that printer",
   "litematica_bannercraft.config.prettyName.craftSyncTimeout": "Container Sync Timeout (s)",
   "litematica_bannercraft.config.name.craftSyncTimeout": "Container Sync Timeout (s)",
-  "litematica_bannercraft.config.comment.craftSyncTimeout": "Maximum time to wait for the loom container data to sync (seconds). Increase it on high-latency servers."
+  "litematica_bannercraft.config.comment.craftSyncTimeout": "Maximum time to wait for the loom container data to sync (seconds). Increase it on high-latency servers.",
+  "litematica_bannercraft.craft.sync_waiting": "§6[BannerCraft] §eWaiting for loom sync… §7(%s)"
 }
